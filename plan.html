@@ -15,6 +15,9 @@
 <link rel="stylesheet" href="css/plan-plus.css">
 <link rel="stylesheet" href="css/redesign.css">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/plan-side.css">
+<link rel="stylesheet" href="css/transition.css">
+<script src="js/transition.js"></script>
 </head>
 <body data-page="plan">
 <header><div class="brand"><h1>Minecraft Resource Calculator</h1><p class="credit">This web was inspired by <a href="https://pugtools.com/" target="_blank" rel="noopener noreferrer"><b>Pugtools</b></a> and <a href="https://resourcecalculator.com/minecraft/" target="_blank" rel="noopener noreferrer"><b>AsherGlick</b></a></p></div><nav class="pnav" aria-label="Pages"><a href="index.html">Item board</a><a href="plan.html" aria-current="page">Materials plan <span id="planCount"></span></a><span class="invtab"><label class="sw" title="Use your inventory in the Materials plan"><input type="checkbox" id="ivUse" role="switch" aria-label="Use your inventory in the Materials plan"><span class="knob" aria-hidden="true"></span></label><a href="inventory.html">Your Inventory</a></span></nav></header>
@@ -39,9 +42,9 @@
   </main>
   <aside>
     <h2>Build list</h2>
+    <div class="sec"><a class="btn pri planlink" href="index.html">← Item board</a> <button class="btn" id="clear">Clear list</button></div>
     <input id="lq" class="search lq" type="search" placeholder="Search build list…" aria-label="Search build list" autocomplete="off" hidden>
     <div id="list"></div>
-    <div class="sec"><a class="btn pri planlink" href="index.html">← Item board</a> <button class="btn" id="clear">Clear list</button></div>
   </aside>
 </div>
 

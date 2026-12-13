@@ -9,6 +9,7 @@ Both pages share `js/app.js` and the same saved data, so the plan always shows w
 The old tabs are gone: the board is the old tabs one after another (Building, Colored, Natural, Functional, Redstone, Tools, Combat, Food, Ingredients, Spawn Eggs, Operator), and an item that used to appear in several tabs now appears once, at its first spot (1,890 items). The `*_ORDER` lists below still decide that order. A–Z choice is saved in `bb_az_v1`. The old per-tab order (`bb_order_v1`) is ignored. New custom items go to the end of the board.
 
 ```
+css/transition.css     page-to-page morph (View Transitions): top bar fixed, Build list glides, rest fades
 index.html           item board
 plan.html            materials plan
 css/style.css

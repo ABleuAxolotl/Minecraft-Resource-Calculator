@@ -1,0 +1,46 @@
+/* Materials plan: the Build list is a left side panel with the same layout as on the Item board
+   (title, buttons, search, one column of rows). Phones keep it stacked on top. Loaded after theme.css. */
+@media(min-width:861px){
+ body[data-page=plan] .layout{grid-template-columns:320px minmax(0,1fr);gap:12px;padding:12px 16px;align-items:start}
+ body[data-page=plan] .layout>*{min-width:0}
+ body[data-page=plan] aside{order:-1;position:sticky;top:calc(var(--bar,64px) + 8px);height:calc(100vh - var(--bar,64px) - 20px);max-height:none;padding:10px;display:flex;flex-direction:column}
+ body[data-page=plan] aside h2,body[data-page=plan] aside .lq,body[data-page=plan] aside .sec{flex:none}
+ body[data-page=plan] #list{display:block;flex:1 1 auto;min-height:calc(4 * var(--rowh,49px));max-height:none;overflow-y:auto;padding-right:0;--rowh:49px;scrollbar-width:thin}
+}
+/* same buttons row as the board */
+body[data-page=plan] aside .sec{display:flex;gap:6px;margin:0 0 8px;padding:0;border:0}
+body[data-page=plan] aside .sec .planlink{flex:1;margin:0;text-align:center}
+body[data-page=plan] aside .sec #clear{flex:none;margin:0}
+body[data-page=plan] aside .sec .btn{font-size:12px;padding:8px 6px;white-space:nowrap}
+body[data-page=plan] aside{padding:10px}
+body[data-page=plan] aside h2{margin-bottom:10px}
+/* rows: board sizes (the roomy plan sizes are undone), the chips and Change stay and wrap */
+body[data-page=plan] #list .row{gap:8px;padding:4px 0;min-height:0}
+body[data-page=plan] #list .row .ico{width:26px}
+body[data-page=plan] #list .row .ico.tex{width:30px}
+body[data-page=plan] #list .row .qn{width:72px;height:auto;font-size:inherit}
+body[data-page=plan] #list .row small{font-size:inherit;text-align:left}
+/* small ingredient chips and a small Change button */
+body[data-page=plan] #list .row .lcis{margin-top:2px;gap:3px}
+body[data-page=plan] #list .row .lci{font-size:9.5px;gap:3px;padding:1px 4px 1px 2px;line-height:1.2;white-space:nowrap}
+body[data-page=plan] #list .row .lci .ico{width:13px;height:13px}
+body[data-page=plan] #list .row .lci b{font-size:inherit}
+body[data-page=plan] #list .row .lnk,body[data-page=plan] #list .row .lcis .lnk{font-size:9.5px;padding:0}
+@media(max-width:860px){body[data-page=plan] #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 20px}}
+/* I have tab: a clear status bar on top, owned items light up */
+.have .hbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px;margin:0 0 8px;background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--mute)}
+.have .hbar.on{border-left-color:var(--accent)}
+.have .hbar.off{border-left-color:#e0a030;background:color-mix(in srgb,#e0a030 10%,var(--bg))}
+.have .hmsg{display:flex;align-items:center;gap:12px;min-width:0}
+.have .hdot{flex:none;width:14px;height:14px;background:var(--mute);box-shadow:inset 2px 2px 0 rgba(255,255,255,.3),inset -2px -2px 0 rgba(0,0,0,.4)}
+.have .hbar.on .hdot{background:var(--accent)}.have .hbar.off .hdot{background:#e0a030}
+.have .hmsg b{display:block;font:700 14px var(--mc);color:var(--ink)}
+.have .hmsg small{display:block;margin-top:2px;font:13px/1.4 var(--font-ui);color:var(--mute)}
+.have .hbtns{display:flex;flex-wrap:wrap;gap:6px}
+.have .hbtns .btn{text-decoration:none;display:inline-block;margin:0}
+.have .hsum{margin:0 2px 6px;font:13px var(--font-ui);color:var(--mute)}
+.have .hsum b{color:var(--accent);font-family:var(--mc)}
+.have .row.own{background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 4px 0 0 var(--accent)}
+.have .row.cov{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.have .row.cov .hv{color:var(--accent)}
+.have .row.own .qn{border-color:var(--accent)}

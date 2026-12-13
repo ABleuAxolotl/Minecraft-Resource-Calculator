@@ -4176,6 +4176,13 @@ $("flow").addEventListener("change",e=>{
   else if(t.dataset.sel){S.sel[t.dataset.sel]=+t.value;S.man[t.dataset.sel]=true;refresh()}
 });
 $("focusBar").onclick=e=>{if(e.target.dataset.clear){S.focus=null;plan()}else if(e.target.dataset.eyeoff){S.only=null;S.anim=true;plan()}};
+/* Following a chain: a click on empty space (anywhere that is not a card, a column header, the bar itself, a dialog or a menu) releases it, same as the Clear button */
+document.addEventListener("click",e=>{
+  if(!S.focus||S.only)return;
+  const t=e.target;if(!(t instanceof Element)||!t.isConnected)return;
+  if(t.closest(".card,.sc,.rt-row,[data-fcol],[data-eye],#focusBar,dialog,.sg,.fpick,select,option"))return;
+  S.focus=null;HV=null;fbar();applyHL();
+});
 function fbar(){const fb=$("focusBar");if(S.only)return;fb.hidden=!S.focus;if(S.focus)fb.innerHTML=`<span>Following the <b>${I[S.focus].name}</b> chain. Click the card again to release.</span><button class="btn" data-clear="1">Clear</button>`}
 // hover preview: lines and cards light up smoothly while the mouse is over a card (click pins it)
 $("flow").addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.closest(".card"),id=c?c.dataset.id:null;if(id!==HV){HV=id;if(!S.focus)applyHL()}});
@@ -4225,16 +4232,17 @@ $("vHave").onclick=()=>{S.view="have";plan()};
 const needT=n=>{const t=S.unit=="single"?stackTxt(n.total,n.id):"";return qty(n.total,n.id)+(t?(t.includes("(")?" · "+t:" ("+t+")"):"")};
 const haveT=id=>{const h=S.have[id]||0;if(!h)return"0";const t=stackTxt(h,id);return t||String(h)};
 function drawHave(){
-  const p=$("havePanel"),N=Object.values(PL.nodes).filter(n=>n.id!="__fuel").sort((a,b)=>I[a.id].name.localeCompare(I[b.id].name)),key=N.map(n=>n.id).join();
-  if(p.dataset.k==key){N.forEach(n=>{const e=p.querySelector(`[data-need="${n.id}"]`);if(e)e.textContent=needT(n);const h=p.querySelector(`[data-hst="${n.id}"]`);if(h)h.textContent=haveT(n.id)});return}
+  const p=$("havePanel"),N=Object.values(PL.nodes).filter(n=>n.id!="__fuel").sort((a,b)=>I[a.id].name.localeCompare(I[b.id].name)),key=N.map(n=>n.id).join()+"|"+(S.invOn?1:0);
+  if(p.dataset.k==key){N.forEach(n=>{const e=p.querySelector(`[data-need="${n.id}"]`);if(e)e.textContent=needT(n);const h=p.querySelector(`[data-hst="${n.id}"]`);if(h)h.textContent=haveT(n.id);const r=h&&h.closest(".row");if(r){const hv=S.have[n.id]||0;r.classList.toggle("own",hv>0);r.classList.toggle("cov",hv>=n.total)}});haveSum(p,N);return}
   p.dataset.k=key;
-  p.innerHTML=`${S.invOn?"":'<p class="hint"><b>Your inventory is switched off</b>, so nothing here is subtracted. Turn it on with the switch in the Your Inventory tab.</p>'}<p class="hint">Enter what you already own (chests or inventory). The plan subtracts it, and anything you have of a crafted item removes the work needed to make it. To manage everything you own, or to paste a list or upload a screenshot, open <a href="inventory.html">Your Inventory</a>.</p>`+
-    (()=>{const row=n=>`<div class="row">${icon(I[n.id])}<div class="t">${I[n.id].name}<small class="nh"><span class="nl">Needs <span data-need="${n.id}">${needT(n)}</span></span><span class="hv">Have <span data-hst="${n.id}">${haveT(n.id)}</span></span></small></div><input class="qn" type="number" min="0" value="${S.have[n.id]||0}" data-have="${n.id}" aria-label="Already have ${I[n.id].name}"></div>`,sec=(t,a)=>a.length?`<h3 class="inh hsec">${t} <span>${a.length}</span></h3><div class="hl">${a.map(row).join("")}</div>`:"";
-      return sec("Raw resources &amp; build-in-place items",N.filter(n=>isRaw(n.id)))+sec("Ingredients (crafted, smelted, etc.)",N.filter(n=>!isRaw(n.id)))})()+
-    `<button class="btn" data-clrhave="1" type="button">Clear what I have</button>`;
+  p.innerHTML=`<div class="hbar ${S.invOn?"on":"off"}"><div class="hmsg"><span class="hdot" aria-hidden="true"></span><div><b>${S.invOn?"Your inventory is on":"Your inventory is off"}</b><small>${S.invOn?"What you enter here is subtracted from the plan.":"Nothing you enter here is subtracted until you turn it on."}</small></div></div><div class="hbtns">${S.invOn?"":'<button class="btn pri" data-invon="1" type="button">Turn it on</button>'}<a class="btn ${S.invOn?"pri":""}" href="inventory.html">Open Your Inventory →</a><button class="btn" data-clrhave="1" type="button">Clear what I have</button></div></div><p class="hsum" id="hsum"></p>`+`<p class="hint">Enter what you already own (chests or inventory). The plan subtracts it, and anything you have of a crafted item removes the work needed to make it. To manage everything you own, or to paste a list or upload a screenshot, open <a href="inventory.html">Your Inventory</a>.</p>`+
+    (()=>{const row=n=>`<div class="row${(S.have[n.id]||0)>0?" own":""}${(S.have[n.id]||0)>=n.total?" cov":""}">${icon(I[n.id])}<div class="t">${I[n.id].name}<small class="nh"><span class="nl">Needs <span data-need="${n.id}">${needT(n)}</span></span><span class="hv">Have <span data-hst="${n.id}">${haveT(n.id)}</span></span></small></div><input class="qn" type="number" min="0" value="${S.have[n.id]||0}" data-have="${n.id}" aria-label="Already have ${I[n.id].name}"></div>`,sec=(t,a)=>a.length?`<h3 class="inh hsec">${t} <span>${a.length}</span></h3><div class="hl">${a.map(row).join("")}</div>`:"";
+      return sec("Raw resources &amp; build-in-place items",N.filter(n=>isRaw(n.id)))+sec("Ingredients (crafted, smelted, etc.)",N.filter(n=>!isRaw(n.id)))})();
+  haveSum(p,N);
 }
+function haveSum(p,N){const e=p.querySelector("#hsum");if(!e)return;const own=N.filter(n=>(S.have[n.id]||0)>0).length,cov=N.filter(n=>(S.have[n.id]||0)>=n.total).length;e.innerHTML=own?`<b>${own}</b> of ${N.length} items you own · <b>${cov}</b> fully covered`:`Enter what you own below. Items you own light up green.`}
 $("havePanel").onchange=e=>{const t=e.target;if(!t.dataset.have)return;const v=Math.max(0,Math.floor(+t.value)||0);if(v)S.have[t.dataset.have]=v;else delete S.have[t.dataset.have];t.value=v;const h=t.closest(".row").querySelector("[data-hst]");if(h)h.textContent=haveT(t.dataset.have);plan()};
-$("havePanel").onclick=e=>{if(e.target.dataset.clrhave){S.have={};S.demoHave=null;$("havePanel").dataset.k="";plan()}};
+$("havePanel").onclick=e=>{if(e.target.dataset.invon){const sw=$("ivUse");if(sw)sw.click();setTimeout(()=>{$("havePanel").dataset.k="";plan()},50);return}if(e.target.dataset.clrhave){S.have={};S.demoHave=null;$("havePanel").dataset.k="";plan()}};
 // ---- Confirm Ending: close the finished plan and update Your Inventory ----
 function finishPlan(){
   build();const N=Object.values(PL.nodes),have=Object.assign({},S.have);let used=0,added=0;
