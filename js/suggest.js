@@ -2,9 +2,7 @@
 (function(){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const owned=(o,ids)=>ids.filter(id=>I[id]&&o[id]>0).map(id=>({id,name:I[id].name,q:o[id]}));
-/* these boxes filter an item board that is already on screen, so they get the comma hint but no dropdown */
 const hint=box=>{if(!/comma/.test(box.placeholder))box.placeholder=box.placeholder.replace(/…( \(.*\))?$/,"… (use , for several)")};
-["q","pq","ivPickQ","ivq"].forEach(k=>{const b=document.getElementById(k);if(b)hint(b)});
 const boxes={
   lq:()=>owned(S.list,Object.keys(S.list)),
   planQ:()=>window.bbPlan?bbPlan.items():[]};

@@ -61,13 +61,13 @@
   }
   function ids2(){
     const q=S.q.trim().toLowerCase(),pos={};BOARD.forEach((id,i)=>pos[id]=i);
-    let ids=Object.keys(S.have).filter(id=>S.have[id]>0&&I[id]&&!id.startsWith("__")&&(!q||bbMatch(I[id].name,q)));
+    let ids=Object.keys(S.have).filter(id=>S.have[id]>0&&I[id]&&!id.startsWith("__")&&(!q||bbFind(I[id].name,q)));
     ids.sort(S.az?(a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true}):(a,b)=>(pos[a]??1e9)-(pos[b]??1e9));
     return ids;
   }
   const tileStk=(n,id)=>stackOf(id)==1?(n>1?n+" slots":""):stackTxt(n,id);
   function slotHtml(id){const it=I[id],n=S.have[id]||0;
-    return `<button class="slot named${n?" has":""}" data-id="${id}" title="${esc(it.name)}" aria-label="${esc(it.name)}">${icon(it)}${slotNm(id)}${n?`<span class="cnt">${n}</span>`:""}${n&&tileStk(n,id)?`<small class="stk">${esc(tileStk(n,id))}</small>`:""}${delMode?'<span class="dx" aria-hidden="true">×</span>':""}</button>`}
+    return `<button class="slot named${n?" has":""}" data-id="${id}" aria-label="${esc(it.name)}">${icon(it)}${slotNm(id)}${n?`<span class="cnt">${n}</span>`:""}${n&&tileStk(n,id)?`<small class="stk">${esc(tileStk(n,id))}</small>`:""}${delMode?'<span class="dx" aria-hidden="true">×</span>':""}</button>`}
   function setDelMode(on){
     delMode=!!on;commitEdit();
     $("ivDel").textContent=delMode?"Exit delete mode":"Delete an item";
@@ -115,9 +115,9 @@
   // ---------- add one item by hand ----------
   let pickQ="";
   function drawPick(){
-    const q=pickQ.trim().toLowerCase(),inB=new Set(BOARD),ok=id=>I[id]&&!isMob(id)&&!id.startsWith("__")&&!HID.has(id)&&!(S.surv&&notSurv(id))&&(!q||bbMatch(I[id].name,q));
+    const q=pickQ.trim().toLowerCase(),inB=new Set(BOARD),ok=id=>I[id]&&!isMob(id)&&!id.startsWith("__")&&!HID.has(id)&&!(S.surv&&notSurv(id))&&(!q||bbFind(I[id].name,q));
     const ids=BOARD.filter(ok).concat(q?Object.keys(I).filter(id=>!inB.has(id)&&ok(id)):[]);
-    $("ivPickGrid").innerHTML=ids.length?ids.map(id=>`<button class="slot named${S.have[id]?" has":""}" type="button" data-id="${id}" title="${esc(I[id].name)}" aria-label="${esc(I[id].name)}">${icon(I[id])}${slotNm(id)}${S.have[id]?`<span class="cnt">${S.have[id]}</span>`:""}${S.have[id]&&tileStk(S.have[id],id)?`<small class="stk">${esc(tileStk(S.have[id],id))}</small>`:""}</button>`).join(""):`<p class="empty big">No items found.</p>`;
+    $("ivPickGrid").innerHTML=ids.length?ids.map(id=>`<button class="slot named${S.have[id]?" has":""}" type="button" data-id="${id}" aria-label="${esc(I[id].name)}">${icon(I[id])}${slotNm(id)}${S.have[id]?`<span class="cnt">${S.have[id]}</span>`:""}${S.have[id]&&tileStk(S.have[id],id)?`<small class="stk">${esc(tileStk(S.have[id],id))}</small>`:""}</button>`).join(""):`<p class="empty big">No items found.</p>`;
   }
   // Click an item: an amount box opens inside it (new items start at 1). Enter or a click anywhere else confirms.
   // The window stays open. It closes with ×, a click outside the box, or Enter when no amount is being edited.

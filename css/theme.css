@@ -1,0 +1,98 @@
+/* Compact "modern Minecraft" theme: loaded last. Remove its <link> in the three HTML files to go back. */
+:root:root{--bg:#141516;--panel:#1e2022;--slot:#34373a;--box:#2a2d2f;--hi:#4b4f53;--lo:#0b0c0d;--ink:#f1f2f2;--mute:#a7adb1;--accent:#72b53c;--accent-ink:#0d1a05;--modal:#26282a;--line:#383c40;color-scheme:dark}
+html,body{background:var(--bg)}
+/* one slim top bar */
+header{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;background:var(--panel);box-shadow:none;border-bottom:3px solid var(--accent)}
+header h1{font-size:15px;text-shadow:2px 2px 0 #000}
+header .credit{font-size:10px;margin:0}
+.pnav{gap:4px;background:var(--bg);padding:4px;display:flex;flex-wrap:wrap}
+.pnav>a,.pnav .invtab{display:flex;align-items:center;gap:8px;padding:7px 12px;border:0;color:var(--mute);text-decoration:none;background:none}
+.pnav .invtab a{color:inherit;text-decoration:none}
+.pnav>a[aria-current],.pnav .invtab.cur{background:var(--slot);color:#fff;box-shadow:inset 0 -3px 0 var(--accent)}
+/* flat controls with a small pixel bevel */
+.btn,.tab{border:0;border-radius:0;background:var(--slot);color:var(--ink);box-shadow:inset 0 -3px 0 #0006;text-shadow:none;padding:7px 11px}
+.btn:hover:not(:disabled),.tab:hover{background:#464a4e}
+.btn.pri,.tab[aria-selected=true],.btn.pri:hover:not(:disabled){background:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:#a83a30}
+#plOpen{background:var(--slot);color:var(--ink)}
+:focus-visible{outline:2px solid #ffdd55;outline-offset:1px}
+main,aside,.plan,.hero,.faq{background:var(--panel);border:1px solid var(--line);box-shadow:none}
+.search,.toolbar .search,.lq{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:0;box-shadow:none;padding:8px 12px;font-size:14px}
+.search:focus{border-color:var(--accent)}
+.grid{background:var(--bg);box-shadow:none;gap:4px;padding:6px}
+.grid .slot{background:var(--box);box-shadow:none;border:1px solid var(--line)}
+.grid .slot:hover{border-color:#fff;outline:0}
+.grid .slot.has{background:#2e4421;border:2px solid var(--accent)}
+/* guide: a short strip */
+.hero{margin:12px 16px 0;padding:10px 14px}
+.hero h2{font-size:14px;margin:0}
+.hero .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:0;margin:8px 0;list-style-position:inside;font-size:12px}
+.hero .steps li{background:var(--box);padding:8px 10px;margin:0}
+.hero .row2 .hint{display:none}
+.faq{margin:16px;padding:12px}
+footer{margin:0;padding:12px 16px;color:var(--mute)}
+/* item board: toolbar in one row, categories in a single scrolling strip */
+body[data-page=board] main{padding:10px}
+body[data-page=board] .toolbar{flex-direction:row;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+body[data-page=board] #q{flex:1 1 260px;width:auto;margin:0}
+body[data-page=board] .boardbar{margin:0}
+body[data-page=board] .cats{flex:1 0 100%;width:0;min-width:100%;overflow-x:auto;scrollbar-width:thin;margin:0}
+.cats .tab{flex:none;white-space:nowrap;font-size:12px;min-height:0;padding:6px 10px}
+body[data-page=board] .sbw .sbtn{display:none}
+body[data-page=board] main>.hint{margin:6px 0 0;font-size:12px}
+aside{padding:10px}
+.row{padding:4px 0}
+@media(min-width:861px){
+ body[data-page=board] .layout{grid-template-columns:minmax(0,1fr) 320px;gap:12px;padding:12px 16px}
+ body[data-page=board] main,body[data-page=board] aside{top:calc(var(--bar,64px) + 8px)!important;height:calc(100vh - var(--bar,64px) - 20px)!important;max-height:none!important}
+ body[data-page=board] #grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));align-content:start}
+}
+/* build list starts level with the board; nothing may force the page wider than a phone */
+body[data-page=board] aside{margin-top:0!important}
+body[data-page=board] .layout>*{min-width:0}
+body[data-page=board] .boardbar{max-width:100%;flex-wrap:wrap}
+@media(max-width:860px){body[data-page=board] .layout{grid-template-columns:minmax(0,1fr)}body[data-page=board] .toolbar>*{max-width:100%}}
+/* numbers sit beside guide text; categories all visible; plan page reaches the plan sooner */
+.hero .steps li{position:relative;padding-left:36px;list-style:none}
+.hero .steps li::before{position:absolute;left:10px;top:8px;margin:0}
+body[data-page=board] .cats{flex-wrap:wrap;overflow:visible}
+body[data-page=plan] #list{max-height:232px;overflow-y:auto}
+/* Build list actions sit under the heading, side by side */
+body[data-page=board] aside .sec{display:flex;gap:6px;margin:0 0 8px;padding:0;border:0;flex:none}
+body[data-page=board] aside .sec .planlink{flex:1;margin:0;text-align:center}
+body[data-page=board] aside .sec #clear{flex:none;margin:0}
+body[data-page=board] aside .sec .btn{font-size:12px;padding:8px 6px;white-space:nowrap}
+/* materials plan: two control rows, then a progress line */
+#plan .ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+#plan .ph h2{font-size:15px;margin:0}
+#plan .ph .sgwrap{flex:1 1 220px;min-width:0}
+#plan .ph .sgwrap .search{width:100%;margin:0}
+#plan .ph .btn{margin:0}
+#plan .r2,#ppSearch{display:none!important}
+#plan .ppmenu .mi{display:block;width:100%;text-align:left}
+#plan .ppmenu select{width:100%;padding:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#plan .strip{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#plan .sl1{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;width:100%}
+#plan .sl1 .fuelsel{margin-left:auto}
+#plan .prog{display:flex;align-items:center;gap:12px;width:100%;max-width:none;margin:0}
+#plan .prog .ppbar{flex:1;height:10px;margin:0}
+#plan .pptxt{display:flex;flex-direction:row;align-items:center;gap:14px;margin:0;white-space:nowrap}
+#vFlow .mini{display:none}
+#vFlow::after{content:" ⇄"}
+#invStat{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+#invStat .dot{position:relative;width:34px;height:18px;border-radius:0;background:var(--slot)}
+#invStat .dot::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:var(--mute)}
+#invStat .dot.on{background:var(--accent)}
+#invStat .dot.on::after{left:19px;background:#fff}
+#plan .sumc{display:flex;align-items:center;gap:12px;padding:7px 10px;min-height:0}
+#plan .sumc span{flex:1;text-align:left;margin:0}
+@media(max-width:700px){#plan .prog,#plan .pptxt{flex-wrap:wrap;white-space:normal}#plan .prog .ppbar{flex-basis:100%}}
+#plan .strip>.sl1,#plan .strip>.prog{flex:none;height:auto;min-height:0}
+#plan .strip,#plan .hint:empty{min-height:0}
+@media(min-width:861px){#plan:not(.fs) .phead{top:var(--bar,76px)}}
+@media(max-width:700px){#plan .ph>*,#plan .sl1>*,#plan .sumrow>*,#plan .sumc span{min-width:0;max-width:100%;white-space:normal}#plan .units{flex-wrap:wrap}#plan .pptxt{flex-wrap:wrap}#plan .fuelsel{flex-wrap:wrap}#plan .sl1 .fuelsel{margin-left:0}}
+/* pixel font everywhere, including form controls, hints and buttons */
+*,*::before,*::after,::placeholder,::file-selector-button{font-family:"Monocraft",system-ui,sans-serif!important}
+/* item names: wrap between words, never mid-word unless a single word truly can't fit */
+.slot.named{padding-left:3px;padding-right:3px}
+.slot.named .sname{font-size:10px;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%}

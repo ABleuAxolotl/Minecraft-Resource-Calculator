@@ -13,6 +13,7 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/redesign.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body data-page="board">
 <header><div class="brand"><h1>Minecraft Resource Calculator</h1><p class="credit">This web was inspired by <a href="https://pugtools.com/" target="_blank" rel="noopener noreferrer"><b>Pugtools</b></a> and <a href="https://resourcecalculator.com/minecraft/" target="_blank" rel="noopener noreferrer"><b>AsherGlick</b></a></p></div><nav class="pnav" aria-label="Pages"><a href="index.html" aria-current="page">Item board</a><a href="plan.html">Materials plan <span id="planCount"></span></a><span class="invtab"><label class="sw" title="Use your inventory in the Materials plan"><input type="checkbox" id="ivUse" role="switch" aria-label="Use your inventory in the Materials plan"><span class="knob" aria-hidden="true"></span></label><a href="inventory.html">Your Inventory</a></span></nav><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="shotOpen" type="button">Upload a screenshot</button><button class="btn pri" id="plOpen" type="button" style="margin-left:0">Paste a list</button><button class="btn pri" id="addItem" style="margin-left:0">+ Add a block/item</button></span></header>
@@ -30,10 +31,10 @@
   </main>
   <aside>
     <h2>Build list</h2>
-    <input id="lq" class="search lq" type="search" placeholder="Search build list…" aria-label="Search build list" autocomplete="off" hidden>
-    <div id="list"></div>
     
     <div class="sec"><a class="btn pri planlink" href="plan.html">Open Materials plan →</a> <button class="btn" id="clear">Clear list</button></div>
+    <input id="lq" class="search lq" type="search" placeholder="Search build list…" aria-label="Search build list" autocomplete="off" hidden>
+    <div id="list"></div>
   </aside>
 </div>
 
@@ -118,5 +119,6 @@ x.addEventListener("click",function(){set(true)});b.addEventListener("click",fun
 <details><summary>Is my data saved?</summary><p>Your list, inventory and custom items are stored only in this browser (localStorage). Nothing is sent anywhere, and clearing site data removes it.</p></details>
 </section>
 <footer>Minecraft Resource Calculator is a fan-made tool and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB.</footer>
+<script>(function(){var h=document.querySelector("header");function s(){document.documentElement.style.setProperty("--bar",h.offsetHeight+"px")}new ResizeObserver(s).observe(h);s()})();</script>
 </body>
 </html>

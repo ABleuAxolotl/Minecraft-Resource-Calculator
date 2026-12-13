@@ -3,6 +3,7 @@ var bbExact=new Set();
 function bbNorm(s){return String(s).toLowerCase().replace(/:/g,"").trim()}
 function bbMatch(name,q){const t=String(q||"").split(",").map(x=>x.trim()).filter(x=>bbNorm(x)),n=bbNorm(name);
   return !t.length||t.some(x=>bbExact.has(x)?name===x:n.includes(bbNorm(x)))} // exact only when written as the chosen name
+function bbFind(name,q){return bbNorm(name).includes(bbNorm(q))} // item board searches: one plain term
 // name, tab, colour, recipes [{label,out,in}]. No recipes = raw material.
 const TABS=["Building Blocks","Colored Blocks","Natural Blocks","Functional Blocks","Redstone Blocks","Tools & Utilities","Combat","Food & Drinks","Ingredients","Spawn Eggs","Operator Utilities"];
 const I={};const T=[[],[],[],[],[],[],[],[],[],[],[]];var BOARD=[];const PAGE=(document.body&&document.body.dataset.page)||"board";
@@ -3659,13 +3660,13 @@ const CATK="bb_cat_v1",CATS=["All",...TABS,"Mobs"];
 S.cat=-1;try{const c=localStorage.getItem(CATK);if(c!==null&&+c>=-1&&+c<=TABS.length)S.cat=+c}catch(e){}
 function boardIds(){
   const q=S.q.trim().toLowerCase(),cat=q?-1:S.cat; // while you type in the search box it looks through every tab
-  const ok=id=>I[id]&&!id.startsWith("__")&&!HID.has(id)&&!(S.surv&&notSurv(id))&&(!q||bbMatch(I[id].name,q));
+  const ok=id=>I[id]&&!id.startsWith("__")&&!HID.has(id)&&!(S.surv&&notSurv(id))&&(!q||bbFind(I[id].name,q));
   const inB=new Set(BOARD);
   // A tab shows its own list in the in-game order (T[cat]); an item that belongs to several tabs (Oak Log, Oak Door...) shows up in each.
   // "All" and the search show every item once.
   let ids=cat>=0?[...new Set(T[cat]||[])].filter(ok):BOARD.filter(ok).concat(q?Object.keys(I).filter(id=>!inB.has(id)&&ok(id)):[]); // search also finds items that are not on the board
   if(S.az)ids=ids.slice().sort((a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true}));
-  return [...ids.filter(id=>S.list[id]),...ids.filter(id=>!S.list[id])]; // items with an amount go in front, each group keeps the chosen order
+  return ids; // items stay in place when they get an amount
 }
 /* redraw the board when which items have an amount changes, but never between press and release (the click would miss) */
 let PD=false,gridKey="";
@@ -3684,7 +3685,7 @@ function drawGrid(){
   const cs=$("catSeg");if(cs){if(!cs.children.length)cs.innerHTML=CATS.map((n,i)=>`<button class="tab" type="button" data-cat="${i-1}" aria-selected="false">${n.replace(/&/g,"&amp;")}</button>`).join("");
     cs.classList.toggle("searching",!!q);cs.querySelectorAll("[data-cat]").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.cat===S.cat)))}
   const emptyMsg=q?`No items match "${q.replace(/[<>&"]/g,"")}".`:S.surv&&(S.cat===9||S.cat===10)?`${CATS[S.cat+1]} are not Survival items. Turn off "Survival items only" to see them.`:"No items in this tab.";
-  $("grid").innerHTML=ids.length?ids.map(id=>{const it=I[id];return `<button class="slot named${S.list[id]?' has':''}" data-id="${id}" title="${it.name}" aria-label="${it.name}">${icon(it)}${slotNm(id)}${S.list[id]?`<span class="cnt">${S.list[id]}</span>`:''}${S.del?'<span class="dx" aria-hidden="true">×</span>':''}</button>`}).join(""):`<p class="empty big">${emptyMsg}</p>`;
+  $("grid").innerHTML=ids.length?ids.map(id=>{const it=I[id];return `<button class="slot named${S.list[id]?' has':''}" data-id="${id}" aria-label="${it.name}">${icon(it)}${slotNm(id)}${S.list[id]?`<span class="cnt">${S.list[id]}</span>`:''}${S.del?'<span class="dx" aria-hidden="true">×</span>':''}</button>`}).join(""):`<p class="empty big">${emptyMsg}</p>`;
   const bc=$("boardCount");bc.textContent=ids.length+(!q&&S.cat===TABS.length?" mob":" item")+(ids.length==1?"":"s");
   if(!q&&S.surv&&S.cat>=0&&T[S.cat]){const hid=new Set(T[S.cat].filter(id=>I[id]&&!id.startsWith("__")&&!HID.has(id)&&notSurv(id))).size;if(hid)bc.textContent+=` · ${hid} hidden by "Survival items only"`}
   const sv=$("survToggle");if(sv)sv.checked=!!S.surv;
@@ -3902,7 +3903,13 @@ let bdDown=null;document.addEventListener("pointerdown",e=>{bdDown=e.target},tru
 $("dlg").addEventListener("click",e=>{if(e.target==$("dlg")&&bdDown==$("dlg"))$("dlg").close()});
 $("lq").oninput=e=>{S.lq=e.target.value;drawSide()};
 $("list").onclick=e=>{const rb=e.target.closest("[data-rec]");if(rb){openDlg(rb.dataset.rec);return}const b=e.target.closest("[data-rm]");if(b){delete S.list[b.dataset.rm];refresh()}};
-$("clear").onclick=()=>{S.list={};refresh()};
+$("clear").onclick=()=>{S.list={};
+  // the example's inventory goes away with it: every item the example put in "Your Inventory" is removed
+  // (also for an example loaded before this was tracked: those items still sit at exactly the example's amounts)
+  const DEMO_HAVE={cobblestone:64,oak_log:20,iron_ingot:12,charcoal:20,bamboo:64};
+  if(S.demoHave){for(const id in DEMO_HAVE)delete S.have[id];S.demoHave=null}
+  else if(Object.keys(DEMO_HAVE).every(id=>S.have[id]===DEMO_HAVE[id]))for(const id in DEMO_HAVE)delete S.have[id];
+  refresh()};
 $("recReset").onclick=()=>{const n=manIds().length;if(!n)return;if(!confirm(n==1?"Change the recipe you picked back to its default?":"Change all "+n+" recipes you picked back to their defaults?"))return;S.sel={};S.man={};S.eff={};refresh()};
 // ---- Custom items (Add a block/item) ----
 const CK="bb_custom_v1";
@@ -3955,9 +3962,9 @@ function delCustom(id){
 // ---- Ingredient picker: a pop-up with the main item board ----
 const pk=$("pk");let pkRow=null,pkQ="";
 function drawPick(){
-  const q=pkQ.trim().toLowerCase(),inB=new Set(BOARD),ok=id=>I[id]&&!isMob(id)&&!id.startsWith("__")&&!HID.has(id)&&(!q||bbMatch(I[id].name,q));
+  const q=pkQ.trim().toLowerCase(),inB=new Set(BOARD),ok=id=>I[id]&&!isMob(id)&&!id.startsWith("__")&&!HID.has(id)&&(!q||bbFind(I[id].name,q));
   const ids=BOARD.filter(ok).concat(q?Object.keys(I).filter(id=>!inB.has(id)&&ok(id)):[]);
-  $("pGrid").innerHTML=ids.length?ids.map(id=>`<button class="slot named" type="button" data-id="${id}" title="${I[id].name}" aria-label="${I[id].name}">${icon(I[id])}${slotNm(id)}</button>`).join(""):`<p class="empty big">No items found.</p>`;
+  $("pGrid").innerHTML=ids.length?ids.map(id=>`<button class="slot named" type="button" data-id="${id}" aria-label="${I[id].name}">${icon(I[id])}${slotNm(id)}</button>`).join(""):`<p class="empty big">No items found.</p>`;
 }
 let pkCb=null;
 function openPickCb(cb,canClear){pkRow=null;pkCb=cb;pkQ="";$("pq").value="";$("pkClear").hidden=!canClear;drawPick();pk.showModal();$("pq").focus()}
@@ -4177,7 +4184,7 @@ $("vFlow").onclick=()=>{if(S.view=="flow")S.steps=!S.steps;S.view="flow";try{loc
 $("resetP").onclick=()=>{S.done={};S.base={};S.focus=null;S.only=null;plan()};
 loadC().forEach(regC);
 const SK="bb_state_v1";
-function saveS(){try{localStorage.setItem(SK,JSON.stringify({list:S.list,sel:S.sel,base:S.base,done:S.done,fuel:S.ufuel,fm:S.fuelMan,unit:S.unit,have:S.have,man:S.man,auto:S.auto,rv:RV}))}catch(e){}}
+function saveS(){try{localStorage.setItem(SK,JSON.stringify({list:S.list,sel:S.sel,base:S.base,done:S.done,fuel:S.ufuel,fm:S.fuelMan,unit:S.unit,have:S.have,dh:S.demoHave,man:S.man,auto:S.auto,rv:RV}))}catch(e){}}
 // Recipe-book layout: a vertical line of ingredients (swords, shovels, arrow, torches, chains, ...) sits in the MIDDLE column, and Cookie / Cut Copper Slab / Snow (3 in a row) sit in the MIDDLE row.
 (function(){
   const MIDROW=new Set(["cookie","cut_copper_slab","snow"]);
@@ -4213,7 +4220,7 @@ $("fuelSel").onchange=e=>pickFuel(e.target.value);
 // ---- sidebar amounts ----
 $("list").onchange=e=>{const i=e.target.closest("[data-set]");if(!i)return;const v=Math.max(0,Math.floor(+i.value)||0);if(v)S.list[i.dataset.set]=v;else delete S.list[i.dataset.set];refresh()};
 // ---- "I have" inventory (subtracts from the plan) ----
-try{const o=JSON.parse(localStorage.getItem(SK)||"{}");for(const id in o.have||{}){const n=Math.floor(+o.have[id]);if(I[id]&&n>0)S.have[id]=n}S.auto=!!o.auto;for(const id in o.man||{})if(I[id]&&o.man[id])S.man[id]=true}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(SK)||"{}");for(const id in o.have||{}){const n=Math.floor(+o.have[id]);if(I[id]&&n>0)S.have[id]=n}S.auto=!!o.auto;if(o.dh){const d={};for(const id in o.dh){const n=Math.floor(+o.dh[id]);if(I[id]&&n>0)d[id]=n}S.demoHave=d}for(const id in o.man||{})if(I[id]&&o.man[id])S.man[id]=true}catch(e){}
 $("vHave").onclick=()=>{S.view="have";plan()};
 const needT=n=>{const t=S.unit=="single"?stackTxt(n.total,n.id):"";return qty(n.total,n.id)+(t?(t.includes("(")?" · "+t:" ("+t+")"):"")};
 const haveT=id=>{const h=S.have[id]||0;if(!h)return"0";const t=stackTxt(h,id);return t||String(h)};
@@ -4227,7 +4234,7 @@ function drawHave(){
     `<button class="btn" data-clrhave="1" type="button">Clear what I have</button>`;
 }
 $("havePanel").onchange=e=>{const t=e.target;if(!t.dataset.have)return;const v=Math.max(0,Math.floor(+t.value)||0);if(v)S.have[t.dataset.have]=v;else delete S.have[t.dataset.have];t.value=v;const h=t.closest(".row").querySelector("[data-hst]");if(h)h.textContent=haveT(t.dataset.have);plan()};
-$("havePanel").onclick=e=>{if(e.target.dataset.clrhave){S.have={};$("havePanel").dataset.k="";plan()}};
+$("havePanel").onclick=e=>{if(e.target.dataset.clrhave){S.have={};S.demoHave=null;$("havePanel").dataset.k="";plan()}};
 // ---- Confirm Ending: close the finished plan and update Your Inventory ----
 function finishPlan(){
   build();const N=Object.values(PL.nodes),have=Object.assign({},S.have);let used=0,added=0;
@@ -4235,7 +4242,7 @@ function finishPlan(){
   N.forEach(n=>{if(n.have>0){const id=n.id=="__fuel"?S.fuel:n.id;have[id]=(have[id]||0)-n.have;used+=n.have}});
   N.forEach(n=>{if(S.invOn&&n.left>0){have[n.id]=(have[n.id]||0)+n.left;added+=n.left}});
   for(const id in have)if(!(have[id]>0))delete have[id];
-  S.have=have;S.list={};S.base={};S.done={};S.focus=null;S.only=null;S.fuelMan=false;S.view="flow";
+  S.have=have;S.demoHave=null;S.list={};S.base={};S.done={};S.focus=null;S.only=null;S.fuelMan=false;S.view="flow";
   $("havePanel").dataset.k="";refresh();
   return{used,added};
 }
@@ -4337,7 +4344,8 @@ $("demo").onclick=()=>{
     crafting_table:1,furnace:3,chest:4,barrel:2,bookshelf:6,enchanting_table:1,red_bed:2,red_carpet:8,item_frame:4,flower_pot:3,
     piston:2,redstone_lamp:4,repeater:2,iron_door:1,iron_pickaxe:1,diamond_pickaxe:1,bucket:2,bread:16,steak:16,
     stripped_oak_log:8,white_concrete:16,carved_pumpkin:2,oxidized_copper:4,dead_tube_coral:2,potion_awkward:3};
-  S.have=Object.assign(S.have||{},{cobblestone:64,oak_log:20,iron_ingot:12,charcoal:20,bamboo:64});
+  const DH={cobblestone:64,oak_log:20,iron_ingot:12,charcoal:20,bamboo:64};S.have=S.have||{};S.demoHave=S.demoHave||{};
+  for(const id in DH){S.have[id]=(S.have[id]||0)+DH[id];S.demoHave[id]=(S.demoHave[id]||0)+DH[id]}
   S.auto=false; // left off so that turning on "Recommended recipes" shows the Old -> New window
   S.done={};
   refresh();location.href="plan.html"};
@@ -4349,7 +4357,7 @@ $("demo").onclick=()=>{
   const tip=document.createElement("div");tip.id="mctip";tip.hidden=true;
   if(tip.showPopover)tip.setAttribute("popover","manual"); // top layer: stays visible above open dialogs
   document.body.appendChild(tip);
-  const SEL=".slot[data-id],.gs:not(.ed),.rvi:not(.ed),.xchip";
+  const SEL=".gs:not(.ed),.rvi:not(.ed),.xchip";
   let cur=null;
   const show=()=>{tip.hidden=false;if(tip.showPopover&&!tip.matches(":popover-open")){try{tip.showPopover()}catch(_){}}};
   const hide=()=>{cur=null;tip.hidden=true;if(tip.hidePopover&&tip.matches(":popover-open")){try{tip.hidePopover()}catch(_){}}};

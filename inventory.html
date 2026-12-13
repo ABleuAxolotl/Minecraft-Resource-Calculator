@@ -12,6 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/redesign.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body data-page="inventory">
 <header><div class="brand"><h1>Minecraft Resource Calculator</h1><p class="credit">This web was inspired by <a href="https://pugtools.com/" target="_blank" rel="noopener noreferrer"><b>Pugtools</b></a> and <a href="https://resourcecalculator.com/minecraft/" target="_blank" rel="noopener noreferrer"><b>AsherGlick</b></a></p></div><nav class="pnav" aria-label="Pages"><a href="index.html">Item board</a><a href="plan.html">Materials plan <span id="planCount"></span></a><span class="invtab cur"><label class="sw" title="Use your inventory in the Materials plan"><input type="checkbox" id="ivUse" role="switch" aria-label="Use your inventory in the Materials plan"><span class="knob" aria-hidden="true"></span></label><a href="inventory.html" aria-current="page">Your Inventory</a></span></nav></header>
@@ -71,5 +72,6 @@
 <script src="js/inventory.js"></script>
 <script src="js/suggest.js"></script>
 <footer>Minecraft Resource Calculator is a fan-made tool and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB.</footer>
+<script>(function(){var h=document.querySelector("header");function s(){document.documentElement.style.setProperty("--bar",h.offsetHeight+"px")}new ResizeObserver(s).observe(h);s()})();</script>
 </body>
 </html>
