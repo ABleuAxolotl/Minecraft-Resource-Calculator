@@ -13,6 +13,7 @@ index.html           item board
 plan.html            materials plan
 css/style.css
 js/app.js            items, recipes, calculator, UI
+js/shot.js           screenshot import (Item board and Your Inventory)
 textures/building/   one PNG per item, named by item id (e.g. oak_planks.png)
 textures/items/      same, for all other items (96×96, resized from the 256px icon set)
 ```
@@ -76,6 +77,35 @@ The order is the `BB_ORDER` list in `js/app.js`, just before "Storage rules". It
 tab if they were in another tab (logs, stone, cobblestone, ore blocks, doors/trapdoors/bulbs/chains of copper and iron, ...).
 Building Blocks items that are not in the list (glass, glass pane, tinted glass, hay bale, blue ice, bone block, dried kelp block,
 raw iron/gold/copper blocks, resin block, honeycomb block, honey block, chiseled soulshale) stay at the end of the tab.
+
+## Smithing recipes (Netherite upgrades)
+New recipe type **Smithing** (`"m"`, purple outline, anvil icon) drawn on a Smithing Table screen (`textures/gui/smithing.png`): Template, Base item and Addition, then the result.
+It is also in the recipe editor (3 slots, pick it from the recipe type buttons) and in the plan steps ("Use a smithing table to upgrade ...").
+All Netherite upgrades use it instead of a crafting grid: Spear, Axe, Hoe, Pickaxe, Shovel, Sword, Helmet, Chestplate, Leggings, Boots, Horse Armor and Nautilus Armor
+(Netherite Upgrade Smithing Template + the Diamond version + Netherite Ingot; the template is used up). Each still has the extra Raw Material recipe after it.
+The helper is `SM(baseId,label)` in `js/app.js`, just before the Netherite Upgrade Smithing Template item. Duplicating the template stays a crafting recipe.
+
+## Bucket tool (Water Bucket, Lava Bucket)
+Tool recipes have a new tool, **Bucket** (pick it in the recipe editor's tool list). The held item is the input, so Water Bucket and Lava Bucket are each `1 Bucket` with tool Bucket.
+The plan step reads "Right click while holding a bucket to turn 1 Bucket into 1 Water Bucket". Both items still have the Raw Material option after it.
+
+## Materials plan: Compact and Full screen
+Two buttons in the plan's search row (`js/plan-plus.js`, styles at the end of `css/plan-plus.css`):
+- **Compact** makes the cards smaller (narrower columns, smaller text and icons, no "items · crafts" line). The button then reads "Roomy cards". Saved in `bb_compact_v1`.
+- **Full screen** makes the plan fill the whole window (browser full screen where supported, otherwise a full-window overlay). The header stays pinned and the plan scrolls inside it. Press Esc or the button again to leave.
+
+## Item board layout: full width, scroll marks
+- The page is full width (no 1440px cap in `css/redesign.css`).
+- The Build list lines up with the item grid: same top edge and same bottom edge. `js/app.js` measures the toolbar above the grid and sets `--gtop` / `--gbot` on the page.
+- The item grid and the Build list have no scrollbar. Each has an up mark (▲) centered at its top and a down mark (▼) centered at its bottom. Click = one page step, hold = keep scrolling, and the mouse wheel still works. The marks show only when there is more to scroll; the one at the end of the list is dimmed. Board page only.
+- The item board's Build list rows no longer show the green recipe line ("From Oak Log", "6 Planks"). The Materials plan keeps it. One CSS rule at the end of `css/redesign.css`.
+- The wrapper class for the marks is `sbw` on purpose: `.sw` is already the on/off switch style.
+
+## Item board: category tabs
+A tab row sits above the item grid: All, Building Blocks, Colored Blocks, Natural Blocks, Functional Blocks, Redstone Blocks, Tools & Utilities, Combat, Food & Drinks, Ingredients, Spawn Eggs, Operator Utilities, Mobs.
+- The tabs use each item's `tab` number (the `TABS` list at the top of `js/app.js`), so moving an item to another tab there moves it on the board. **Mobs** is a made-up last tab for mobs to catch or farm (`MOB_LIST` in `js/app.js`, textures in `textures/mobs/`). Order follows Spawn Eggs, then the babies. Mobs have no recipes, take no chest space, and come last on the All tab.
+- Game order / A-Z, "Survival items only" and the item count all work inside the chosen tab. Spawn Eggs and Operator Utilities show a hint when "Survival items only" is on, because those are not Survival items.
+- Typing in the search box searches every tab (the selected tab is dimmed while you type). The chosen tab is remembered (`bb_cat_v1`).
 
 ## Item order
 Dragging items on the board was removed. An order saved earlier (`bb_order_v2`) is still used; **Reset item order** (shown only then) goes back to the default.
@@ -320,3 +350,6 @@ Every recipe was compared with the game's own recipe files (`data/minecraft/reci
 - Every wool colour has a **Wool + (Colour) Dye** recipe with a dropdown, like the Stick's wood dropdown: pick which wool colour you start from (any colour except the one you are making; White is the default). **White Wool** has it too, after **4 String** (String stays the default).
 - Every bed colour has a **Bed + (Colour) Dye** recipe with the same dropdown (any other bed colour). The usual **3 Wool + 3 Planks** recipe stays the default.
 - Saved recipe picks from before this change are mapped to the new recipe numbers once (`RECMIG6`, `RV = 6` in `js/app.js`).
+
+## Search
+Every search box accepts several searches separated by commas (`Raw Copper, Glass`). The Build list and Materials plan searches also show a suggestion dropdown with amounts in a green box (`js/suggest.js`); a name chosen from it matches only that item. Boxes that filter an item board have no dropdown.

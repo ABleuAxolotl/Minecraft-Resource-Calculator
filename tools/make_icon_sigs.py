@@ -8,7 +8,7 @@ N = 12; BG = (139, 139, 139)  # Minecraft slot colour
 out = {}
 for folder in sorted(os.listdir('textures')):
     d = os.path.join('textures', folder)
-    if not os.path.isdir(d): continue
+    if not os.path.isdir(d) or folder == 'mobs': continue  # mobs never appear in inventory slots
     for f in sorted(os.listdir(d)):
         if not f.endswith('.png'): continue
         im = Image.open(os.path.join(d, f)).convert('RGBA')

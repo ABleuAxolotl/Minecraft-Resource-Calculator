@@ -15,14 +15,15 @@
 <link rel="stylesheet" href="css/redesign.css">
 </head>
 <body data-page="board">
-<header><div class="brand"><h1>Minecraft Resource Calculator</h1><p class="credit">This web was inspired by <a href="https://pugtools.com/" target="_blank" rel="noopener noreferrer"><b>Pugtools</b></a> and <a href="https://resourcecalculator.com/minecraft/" target="_blank" rel="noopener noreferrer"><b>AsherGlick</b></a></p></div><nav class="pnav" aria-label="Pages"><a href="index.html" aria-current="page">Item board</a><a href="plan.html">Materials plan <span id="planCount"></span></a><span class="invtab"><label class="sw" title="Use your inventory in the Materials plan"><input type="checkbox" id="ivUse" role="switch" aria-label="Use your inventory in the Materials plan"><span class="knob" aria-hidden="true"></span></label><a href="inventory.html">Your Inventory</a></span></nav><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="plOpen" type="button" style="margin-left:0">Paste a list</button><button class="btn pri" id="addItem" style="margin-left:0">+ Add a block/item</button></span></header>
+<header><div class="brand"><h1>Minecraft Resource Calculator</h1><p class="credit">This web was inspired by <a href="https://pugtools.com/" target="_blank" rel="noopener noreferrer"><b>Pugtools</b></a> and <a href="https://resourcecalculator.com/minecraft/" target="_blank" rel="noopener noreferrer"><b>AsherGlick</b></a></p></div><nav class="pnav" aria-label="Pages"><a href="index.html" aria-current="page">Item board</a><a href="plan.html">Materials plan <span id="planCount"></span></a><span class="invtab"><label class="sw" title="Use your inventory in the Materials plan"><input type="checkbox" id="ivUse" role="switch" aria-label="Use your inventory in the Materials plan"><span class="knob" aria-hidden="true"></span></label><a href="inventory.html">Your Inventory</a></span></nav><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="shotOpen" type="button">Upload a screenshot</button><button class="btn pri" id="plOpen" type="button" style="margin-left:0">Paste a list</button><button class="btn pri" id="addItem" style="margin-left:0">+ Add a block/item</button></span></header>
 <section class="hero" id="hero" aria-label="How it works"><div class="hero-h"><h2>Plan your build in three steps</h2><button class="btn hero-x" id="heroHide" type="button" aria-label="Hide this guide">Hide guide</button></div>
 <ol class="steps"><li>Pick the blocks and items your build needs from the inventory below.</li><li>Set amounts. Minecraft Resource Calculator works out every raw material, recipe and leftover.</li><li>Open the Materials plan page. Gather the left column, then craft round by round. Tick things off as you go.</li></ol>
 <div class="row2"><button class="btn pri" id="demo" type="button" style="margin-left:0">Try an example</button><span class="hint" style="margin:0">Loads a starter house that uses every kind of step (crafting, smelting, stonecutter, brewing, tools, water, waiting) plus some inventory, then opens the Materials plan. Turn on Recommended recipes there to see what changes.</span></div></section>
 <div class="layout">
   <main>
     <div class="toolbar"><input id="q" class="search" type="search" placeholder="Search all items…" aria-label="Search items" autocomplete="off">
-    <div class="boardbar"><div class="seg" id="sortSeg" role="group" aria-label="Item order"><button class="tab" type="button" data-sort="game" aria-selected="true">Game order</button><button class="tab" type="button" data-sort="az" aria-selected="false">A–Z</button></div><label class="sw" title="On: only items you can get in Survival. Off: every item."><input type="checkbox" id="survToggle" role="switch"><span class="knob" aria-hidden="true"></span><span>Survival items only</span></label><span class="hint" id="boardCount" style="margin:0"></span><button class="btn" id="recReset" type="button" hidden title="Forget the recipes you picked and use each item's default recipe again">Change back to default recipe</button><span class="grow"></span><button class="btn" id="resetOrder" type="button" title="Go back to the default item order">Reset item order</button><button class="btn linkish" id="heroShow" type="button" hidden>Show guide</button></div></div>
+    <div class="boardbar"><div class="seg" id="sortSeg" role="group" aria-label="Item order"><button class="tab" type="button" data-sort="game" aria-selected="true">Game order</button><button class="tab" type="button" data-sort="az" aria-selected="false">A–Z</button></div><label class="sw" title="On: only items you can get in Survival. Off: every item."><input type="checkbox" id="survToggle" role="switch"><span class="knob" aria-hidden="true"></span><span>Survival items only</span></label><span class="hint" id="boardCount" style="margin:0"></span><button class="btn" id="recReset" type="button" hidden title="Forget the recipes you picked and use each item's default recipe again">Change back to default recipe</button><span class="grow"></span><button class="btn" id="resetOrder" type="button" title="Go back to the default item order">Reset item order</button><button class="btn linkish" id="heroShow" type="button" hidden>Show guide</button></div>
+    <div class="seg cats" id="catSeg" role="group" aria-label="Item category"></div></div>
     <div class="delbar" id="delBar" hidden><span id="delMsg">Delete mode: click an item's × to remove it from the board.</span><button class="btn" id="restoreBtn" type="button">Restore deleted</button><button class="btn danger" id="delDone" type="button">Done</button></div>
     <div class="gw" id="gw"><div class="grid" id="grid" role="tabpanel"></div><input id="inl" class="inl" type="number" min="0" hidden aria-label="Amount"></div>
     <p class="hint">Click an item to type its amount inside the box (Enter or a click elsewhere confirms). Right-click an item to see or change its recipe.</p>
@@ -35,6 +36,22 @@
     <div class="sec"><a class="btn pri planlink" href="plan.html">Open Materials plan →</a> <button class="btn" id="clear">Clear list</button></div>
   </aside>
 </div>
+
+<dialog id="ivShot" class="wide xl">
+  <div class="mh"><div><h3>Upload an inventory screenshot</h3><small>Items and amounts are read in your browser. Nothing is uploaded.</small></div><button class="x close" id="ivsClose" aria-label="Close">×</button></div>
+  <div class="mb nb">
+    <div class="row2"><label class="btn pri" for="ivsFile" style="margin-left:0">Choose a screenshot</label><input id="ivsFile" type="file" accept="image/*" hidden><span class="hint" style="margin:0">or drop an image here, or press Ctrl+V to paste one</span></div>
+    <p class="hint" id="ivsMsg" role="status" style="margin:0"></p>
+    <p class="hint" id="ivsCount" style="margin:0"></p>
+    <div class="invbar" id="ivsTools" hidden><label class="sw"><input type="checkbox" id="ivsGroup" role="switch" checked><span class="knob" aria-hidden="true"></span><span>Group identical items</span></label></div>
+    <div class="shcols" id="ivsCols" hidden>
+      <div class="shsrc"><div class="shimg" id="ivsWin"><div class="shinner" id="ivsInner"><img id="ivsImg" alt="Your uploaded screenshot"><div id="ivsBoxes"></div></div></div><div class="row2"><button class="btn" id="ivsZoom" type="button" style="margin-left:0">Show whole screenshot</button><small class="hint" style="margin:0">Point at a slot card to see where it is here.</small></div></div>
+      <div class="shgrid" id="ivsGrid"></div>
+    </div>
+    <datalist id="ivNames"></datalist>
+    <div class="acts"><button class="btn" id="ivsCancel" type="button">Cancel</button><button class="btn" id="ivsReplace" type="button" disabled>Start fresh with these items</button><button class="btn pri" id="ivsAdd" type="button" disabled>Add to my list</button></div>
+  </div>
+</dialog>
 
 <dialog id="pl" class="wide">
   <div class="mh"><div><h3>Paste a list</h3><small>Add many items at once</small></div><button class="x close" id="plClose" aria-label="Close">×</button></div>
@@ -87,6 +104,8 @@
 </dialog>
 
 <script src="js/app.js"></script>
+<script src="js/shot.js"></script>
+<script src="js/suggest.js"></script>
 <script>(function(){var h=document.getElementById("hero"),x=document.getElementById("heroHide"),b=document.getElementById("heroShow"),K="bb_hero_hidden_v1";
 function set(v){h.hidden=v;b.hidden=!v;try{v?localStorage.setItem(K,"1"):localStorage.removeItem(K)}catch(e){}}
 try{if(localStorage.getItem(K))set(true)}catch(e){}

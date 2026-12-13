@@ -1,3 +1,8 @@
+/* search boxes: "a, b" finds either; a name chosen from the suggestions matches that item only */
+var bbExact=new Set();
+function bbNorm(s){return String(s).toLowerCase().replace(/:/g,"").trim()}
+function bbMatch(name,q){const t=String(q||"").split(",").map(x=>x.trim()).filter(x=>bbNorm(x)),n=bbNorm(name);
+  return !t.length||t.some(x=>bbExact.has(x)?name===x:n.includes(bbNorm(x)))} // exact only when written as the chosen name
 // name, tab, colour, recipes [{label,out,in}]. No recipes = raw material.
 const TABS=["Building Blocks","Colored Blocks","Natural Blocks","Functional Blocks","Redstone Blocks","Tools & Utilities","Combat","Food & Drinks","Ingredients","Spawn Eggs","Operator Utilities"];
 const I={};const T=[[],[],[],[],[],[],[],[],[],[],[]];var BOARD=[];const PAGE=(document.body&&document.body.dataset.page)||"board";
@@ -980,20 +985,22 @@ X("copper_spear","Copper Spear",6,"#844d34",[rr("1 Copper Ingot, 2 Sticks",1,{co
 X("iron_spear","Iron Spear",6,"#695c4f",[rr("1 Iron Ingot, 2 Sticks",1,{iron_ingot:1,stick:2},"c3")],1);
 X("golden_spear","Golden Spear",6,"#92732f",[rr("1 Gold Ingot, 2 Sticks",1,{gold_ingot:1,stick:2},"c3")],1);
 X("diamond_spear","Diamond Spear",6,"#496f5a",[rr("1 Diamond, 2 Sticks",1,{diamond:1,stick:2},"c3")],1);
+// Smithing Table recipe (type "m"): slots are Template, Base item, Addition, in that order
+const SM=(base,label)=>{const r=rr(label,1,{netherite_upgrade_smithing_template:1,[base]:1,netherite_ingot:1},"m");r.g=[["netherite_upgrade_smithing_template",1],[base,1],["netherite_ingot",1]];return r};
 X("netherite_upgrade_smithing_template","Netherite Upgrade Smithing Template",8,"#5c393b",[]);
-X("netherite_spear","Netherite Spear",6,"#433036",[rr("Diamond Spear + Netherite Ingot + Template",1,{diamond_spear:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
-X("netherite_axe","Netherite Axe",6,"#432f34",[rr("Diamond Axe + Netherite Ingot + Template",1,{diamond_axe:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
-X("netherite_hoe","Netherite Hoe",6,"#402f33",[rr("Diamond Hoe + Netherite Ingot + Template",1,{diamond_hoe:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
-X("netherite_pickaxe","Netherite Pickaxe",6,"#412d33",[rr("Diamond Pickaxe + Netherite Ingot + Template",1,{diamond_pickaxe:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
-X("netherite_shovel","Netherite Shovel",6,"#46343a",[rr("Diamond Shovel + Netherite Ingot + Template",1,{diamond_shovel:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
-X("netherite_sword","Netherite Sword",6,"#45323b",[rr("Diamond Sword + Netherite Ingot + Template",1,{diamond_sword:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
-X("netherite_helmet","Netherite Helmet",6,"#332e2f",[rr("Diamond Helmet + Netherite Ingot + Template",1,{diamond_helmet:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
+X("netherite_spear","Netherite Spear",6,"#433036",[SM("diamond_spear","Diamond Spear + Netherite Ingot + Template")],1);
+X("netherite_axe","Netherite Axe",6,"#432f34",[SM("diamond_axe","Diamond Axe + Netherite Ingot + Template")],1);
+X("netherite_hoe","Netherite Hoe",6,"#402f33",[SM("diamond_hoe","Diamond Hoe + Netherite Ingot + Template")],1);
+X("netherite_pickaxe","Netherite Pickaxe",6,"#412d33",[SM("diamond_pickaxe","Diamond Pickaxe + Netherite Ingot + Template")],1);
+X("netherite_shovel","Netherite Shovel",6,"#46343a",[SM("diamond_shovel","Diamond Shovel + Netherite Ingot + Template")],1);
+X("netherite_sword","Netherite Sword",6,"#45323b",[SM("diamond_sword","Diamond Sword + Netherite Ingot + Template")],1);
+X("netherite_helmet","Netherite Helmet",6,"#332e2f",[SM("diamond_helmet","Diamond Helmet + Netherite Ingot + Template")],1);
 X("chainmail_helmet","Chainmail Helmet",6,"#5b5b5b",[],1);
-X("netherite_chestplate","Netherite Chestplate",6,"#393335",[rr("Diamond Chestplate + Netherite Ingot + Template",1,{diamond_chestplate:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
+X("netherite_chestplate","Netherite Chestplate",6,"#393335",[SM("diamond_chestplate","Diamond Chestplate + Netherite Ingot + Template")],1);
 X("chainmail_chestplate","Chainmail Chestplate",6,"#7c7c7c",[],1);
-X("netherite_leggings","Netherite Leggings",6,"#342e2f",[rr("Diamond Leggings + Netherite Ingot + Template",1,{diamond_leggings:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
+X("netherite_leggings","Netherite Leggings",6,"#342e2f",[SM("diamond_leggings","Diamond Leggings + Netherite Ingot + Template")],1);
 X("chainmail_leggings","Chainmail Leggings",6,"#676767",[],1);
-X("netherite_boots","Netherite Boots",6,"#312b2d",[rr("Diamond Boots + Netherite Ingot + Template",1,{diamond_boots:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
+X("netherite_boots","Netherite Boots",6,"#312b2d",[SM("diamond_boots","Diamond Boots + Netherite Ingot + Template")],1);
 X("chainmail_boots","Chainmail Boots",6,"#616161",[],1);
 X("leather_horse_armor","Leather Horse Armor",6,"#643c20",[rr("7 Leather",1,{leather:7},"c3")],1);
 X("iron_horse_armor","Iron Horse Armor",6,"#615b5b",[rr("7 Iron Ingot",1,{iron_ingot:7},"c3")],1);
@@ -1004,8 +1011,8 @@ X("diamond_horse_armor","Diamond Horse Armor",6,"#5ec499",[rr("7 Diamond",1,{dia
 X("diamond_nautilus_armor","Diamond Nautilus Armor",6,"#49b8ad",[rr("7 Diamond",1,{diamond:7},"c3")],1);
 X("copper_horse_armor","Copper Horse Armor",6,"#b37f61",[rr("7 Copper Ingot",1,{copper_ingot:7},"c3")],1);
 X("copper_nautilus_armor","Copper Nautilus Armor",6,"#c57054",[rr("7 Copper Ingot",1,{copper_ingot:7},"c3")],1);
-X("netherite_horse_armor","Netherite Horse Armor",6,"#614333",[],1);
-X("netherite_nautilus_armor","Netherite Nautilus Armor",6,"#382b2f",[rr("Diamond Nautilus Armor + Netherite Ingot + Template",1,{diamond_nautilus_armor:1,netherite_ingot:1,netherite_upgrade_smithing_template:1})],1);
+X("netherite_horse_armor","Netherite Horse Armor",6,"#614333",[SM("diamond_horse_armor","Diamond Horse Armor + Netherite Ingot + Template")],1);
+X("netherite_nautilus_armor","Netherite Nautilus Armor",6,"#382b2f",[SM("diamond_nautilus_armor","Diamond Nautilus Armor + Netherite Ingot + Template")],1);
 X("mace","Mace",6,"#515869",[rr("Heavy Core + Breeze Rod",1,{heavy_core:1,breeze_rod:1})],1);
 X("heavy_core","Heavy Core",2,"#4b4e57",[]);
 X("breeze_rod","Breeze Rod",8,"#6c79a9",[]);
@@ -1045,7 +1052,8 @@ X("enchanted_golden_apple","Enchanted Golden Apple",7,"#bd8c28",[]);
 X("moss_carpet","Moss Carpet",2,"#576b2c",[rr("2 Moss Blocks",3,{moss_block:2})]);
 X("wet_sponge","Wet Sponge",2,"#868e37",[rr("Sponge in Water",1,{sponge:1},"i","Water")]);
 X("calibrated_sculk_sensor","Calibrated Sculk Sensor",4,"#485876",[rr("Sculk Sensor + 3 Amethyst Shards",1,{sculk_sensor:1,amethyst_shard:3},"c3")]);
-X("water_bucket","Water Bucket",5,"#6f768a",[],1);
+X("water_bucket","Water Bucket",5,"#6f768a",[rr("Bucket in Water",1,{bucket:1},"i","Bucket")],1);
+if(I.lava_bucket&&!I.lava_bucket.rec.length)I.lava_bucket.rec=[rr("Bucket in Lava",1,{bucket:1},"i","Bucket")];
 X("powder_snow_bucket","Powder Snow Bucket",5,"#91a0a1",[],1);
 X("axolotl_bucket","Axolotl Bucket",5,"#a1839c",[],1);
 X("cod_bucket","Cod Bucket",5,"#827c7d",[],1);
@@ -1448,13 +1456,13 @@ const FB_ORDER=[
 const RB_ORDER=[
  // 1
  "redstone","redstone_torch","redstone_block","repeater","comparator","target",
- "copper_bulb","exposed_copper_bulb","weathered_copper_bulb","oxidized_copper_bulb",
+ "waxed_copper_bulb","waxed_exposed_copper_bulb","waxed_weathered_copper_bulb","waxed_oxidized_copper_bulb",
  "lever","oak_button","stone_button","oak_pressure_plate","stone_pressure_plate",
  "light_weighted_pressure_plate","heavy_weighted_pressure_plate",
  "sculk_sensor","calibrated_sculk_sensor","sculk_shrieker","amethyst_block","white_wool",
  "tripwire_hook","string","lectern","daylight_detector","lightning_rod",
  "piston","sticky_piston","slime_block","honey_block","dispenser","dropper","crafter","hopper",
- "chest","copper_chest","barrel","chiseled_bookshelf","oak_shelf","furnace","trapped_chest","jukebox","decorated_pot","observer",
+ "chest","waxed_copper_chest","barrel","chiseled_bookshelf","oak_shelf","furnace","trapped_chest","jukebox","decorated_pot","observer",
  // 2
  "note_block","composter","cauldron","rail","powered_rail","detector_rail","activator_rail",
  "minecart","hopper_minecart","chest_minecart","furnace_minecart","tnt_minecart","oak_chest_boat","bamboo_chest_raft",
@@ -1588,6 +1596,21 @@ const SE_ORDER=[
 (function(){const ord=[...new Set(SE_ORDER)].filter(id=>I[id]),set=new Set(ord);
  ord.forEach(id=>{if(id.endsWith("_spawn_egg")&&I[id].tab!==9){T[I[id].tab]=T[I[id].tab].filter(x=>x!==id);I[id].tab=9}});
  T[9]=ord.concat(T[9].filter(id=>!set.has(id)))})();
+// ===== Mobs tab: mobs to catch or farm. Not items: no recipes, no stacks or chest space, last on the "All" board. =====
+// Order follows the Spawn Eggs tab (variants after their mob), then the babies in the same order. Textures: textures/mobs/<name>.png
+const MOB_LIST=[["chicken","Chicken"],["chicken_cold","Cold Chicken"],["chicken_warm","Warm Chicken"],["cow","Cow"],["cow_cold","Cold Cow"],["cow_warm","Warm Cow"],["pig","Pig"],["pig_cold","Cold Pig"],["pig_warm","Warm Pig"],["sheep","Sheep"],["camel","Camel"],["donkey","Donkey"],["horse","Horse"],["horse_black","Black Horse"],["horse_chestnut","Chestnut Horse"],["horse_creamy","Creamy Horse"],["horse_darkbrown","Dark Brown Horse"],["horse_gray","Gray Horse"],["horse_white","White Horse"],["mule","Mule"],["cat","Cat"],["cat_all_black","All Black Cat"],["cat_black","Black Cat"],["cat_british_shorthair","British Shorthair Cat"],["cat_calico","Calico Cat"],["cat_jellie","Jellie Cat"],["cat_persian","Persian Cat"],["cat_ragdoll","Ragdoll Cat"],["cat_red","Red Cat"],["cat_siamese","Siamese Cat"],["cat_white","White Cat"],["parrot","Parrot"],["parrot_blue","Blue Parrot"],["parrot_green","Green Parrot"],["parrot_grey","Grey Parrot"],["parrot_yellow_blue","Yellow-Blue Parrot"],["wolf","Wolf"],["wolf_ashen","Ashen Wolf"],["wolf_black","Black Wolf"],["wolf_chestnut","Chestnut Wolf"],["wolf_rusty","Rusty Wolf"],["wolf_snowy","Snowy Wolf"],["wolf_spotted","Spotted Wolf"],["wolf_striped","Striped Wolf"],["wolf_woods","Woods Wolf"],["armadillo","Armadillo"],["bat","Bat"],["bee","Bee"],["fox","Fox"],["fox_snow","Snow Fox"],["goat","Goat"],["llama","Llama"],["llama_brown","Brown Llama"],["llama_gray","Gray Llama"],["llama_white","White Llama"],["ocelot","Ocelot"],["panda","Panda"],["panda_aggressive","Aggressive Panda"],["panda_brown","Brown Panda"],["panda_lazy","Lazy Panda"],["panda_playful","Playful Panda"],["panda_weak","Weak Panda"],["panda_worried","Worried Panda"],["polar_bear","Polar Bear"],["rabbit","Rabbit"],["rabbit_black","Black Rabbit"],["rabbit_caerbannog","Killer Bunny"],["rabbit_gold","Gold Rabbit"],["rabbit_salt","Salt Rabbit"],["rabbit_toast","Toast Rabbit"],["rabbit_white","White Rabbit"],["rabbit_white_splotched","White Splotched Rabbit"],["axolotl","Axolotl"],["axolotl_blue","Blue Axolotl"],["axolotl_cyan","Cyan Axolotl"],["axolotl_gold","Gold Axolotl"],["axolotl_wild","Wild Axolotl"],["cod","Cod"],["dolphin","Dolphin"],["frog","Frog"],["frog_cold","Cold Frog"],["frog_warm","Warm Frog"],["glow_squid","Glow Squid"],["nautilus","Nautilus"],["pufferfish","Pufferfish"],["salmon","Salmon"],["squid","Squid"],["tadpole","Tadpole"],["tropical_fish","Tropical Fish"],["tropical_fish_large","Large Tropical Fish"],["turtle","Turtle"],["allay","Allay"],["mooshroom","Mooshroom"],["mooshroom_brown","Brown Mooshroom"],["sniffer","Sniffer"],["sulfur_cube","Sulfur Cube"],["sulfur_cube_small","Small Sulfur Cube"],["copper_golem","Copper Golem"],["copper_golem_exposed","Exposed Copper Golem"],["copper_golem_oxidized","Oxidized Copper Golem"],["copper_golem_weathered","Weathered Copper Golem"],["iron_golem","Iron Golem"],["snow_golem","Snow Golem"],["trader_llama","Trader Llama"],["villager","Villager"],["wandering_trader","Wandering Trader"],["bogged","Bogged"],["camel_husk","Camel Husk"],["drowned","Drowned"],["frostbite","Frostbite"],["husk","Husk"],["parched","Parched"],["skeleton","Skeleton"],["skeleton_horse","Skeleton Horse"],["stray","Stray"],["zombie","Zombie"],["giant","Giant"],["zombie_horse","Zombie Horse"],["zombie_nautilus","Zombie Nautilus"],["zombie_villager","Zombie Villager"],["cave_spider","Cave Spider"],["spider","Spider"],["breeze","Breeze"],["creaking","Creaking"],["creeper","Creeper"],["charged_creeper","Charged Creeper"],["elder_guardian","Elder Guardian"],["guardian","Guardian"],["phantom","Phantom"],["silverfish","Silverfish"],["slime","Slime"],["warden","Warden"],["witch","Witch"],["evoker","Evoker"],["illusioner","Illusioner"],["pillager","Pillager"],["ravager","Ravager"],["vex","Vex"],["vindicator","Vindicator"],["blaze","Blaze"],["ghast","Ghast"],["happy_ghast","Happy Ghast"],["hoglin","Hoglin"],["magma_cube","Magma Cube"],["piglin","Piglin"],["piglin_brute","Piglin Brute"],["strider","Strider"],["wither_skeleton","Wither Skeleton"],["zoglin","Zoglin"],["zombified_piglin","Zombified Piglin"],["enderman","Enderman"],["endermite","Endermite"],["shulker","Shulker"],["ender_dragon","Ender Dragon"],["wither","Wither"],["chicken_baby","Baby Chicken"],["chicken_cold_baby","Baby Cold Chicken"],["chicken_warm_baby","Baby Warm Chicken"],["cow_baby","Baby Cow"],["cow_cold_baby","Baby Cold Cow"],["cow_warm_baby","Baby Warm Cow"],["pig_baby","Baby Pig"],["pig_cold_baby","Baby Cold Pig"],["pig_warm_baby","Baby Warm Pig"],["sheep_baby","Baby Sheep"],["camel_baby","Baby Camel"],["donkey_baby","Baby Donkey"],["horse_baby","Baby Horse"],["horse_black_baby","Baby Black Horse"],["horse_chestnut_baby","Baby Chestnut Horse"],["horse_creamy_baby","Baby Creamy Horse"],["horse_darkbrown_baby","Baby Dark Brown Horse"],["horse_gray_baby","Baby Gray Horse"],["horse_white_baby","Baby White Horse"],["mule_baby","Baby Mule"],["cat_baby","Baby Cat"],["cat_all_black_baby","Baby All Black Cat"],["cat_black_baby","Baby Black Cat"],["cat_british_shorthair_baby","Baby British Shorthair Cat"],["cat_calico_baby","Baby Calico Cat"],["cat_jellie_baby","Baby Jellie Cat"],["cat_persian_baby","Baby Persian Cat"],["cat_ragdoll_baby","Baby Ragdoll Cat"],["cat_red_baby","Baby Red Cat"],["cat_siamese_baby","Baby Siamese Cat"],["cat_white_baby","Baby White Cat"],["wolf_baby","Baby Wolf"],["wolf_ashen_baby","Baby Ashen Wolf"],["wolf_black_baby","Baby Black Wolf"],["wolf_chestnut_baby","Baby Chestnut Wolf"],["wolf_rusty_baby","Baby Rusty Wolf"],["wolf_snowy_baby","Baby Snowy Wolf"],["wolf_spotted_baby","Baby Spotted Wolf"],["wolf_striped_baby","Baby Striped Wolf"],["wolf_woods_baby","Baby Woods Wolf"],["armadillo_baby","Baby Armadillo"],["bee_baby","Baby Bee"],["fox_baby","Baby Fox"],["fox_snow_baby","Baby Snow Fox"],["goat_baby","Baby Goat"],["llama_baby","Baby Llama"],["llama_brown_baby","Baby Brown Llama"],["llama_gray_baby","Baby Gray Llama"],["llama_white_baby","Baby White Llama"],["ocelot_baby","Baby Ocelot"],["panda_baby","Baby Panda"],["polar_bear_baby","Baby Polar Bear"],["rabbit_baby","Baby Rabbit"],["rabbit_black_baby","Baby Black Rabbit"],["rabbit_caerbannog_baby","Baby Killer Bunny"],["rabbit_gold_baby","Baby Gold Rabbit"],["rabbit_salt_baby","Baby Salt Rabbit"],["rabbit_toast_baby","Baby Toast Rabbit"],["rabbit_white_baby","Baby White Rabbit"],["rabbit_white_splotched_baby","Baby White Splotched Rabbit"],["axolotl_baby","Baby Axolotl"],["axolotl_blue_baby","Baby Blue Axolotl"],["axolotl_cyan_baby","Baby Cyan Axolotl"],["axolotl_gold_baby","Baby Gold Axolotl"],["axolotl_wild_baby","Baby Wild Axolotl"],["dolphin_baby","Baby Dolphin"],["glow_squid_baby","Baby Glow Squid"],["nautilus_baby","Baby Nautilus"],["squid_baby","Baby Squid"],["turtle_baby","Baby Turtle"],["mooshroom_baby","Baby Mooshroom"],["mooshroom_brown_baby","Baby Brown Mooshroom"],["sniffer_baby","Baby Sniffer"],["trader_llama_baby","Baby Trader Llama"],["villager_baby","Baby Villager"],["drowned_baby","Baby Drowned"],["frostbite_baby","Baby Frostbite"],["husk_baby","Baby Husk"],["skeleton_horse_baby","Baby Skeleton Horse"],["zombie_baby","Baby Zombie"],["zombie_horse_baby","Baby Zombie Horse"],["zombie_villager_baby","Baby Zombie Villager"],["happy_ghast_baby","Baby Happy Ghast"],["hoglin_baby","Baby Hoglin"],["piglin_baby","Baby Piglin"],["strider_baby","Baby Strider"],["zoglin_baby","Baby Zoglin"],["zombified_piglin_baby","Baby Zombified Piglin"]];
+T[TABS.length]=[];
+MOB_LIST.forEach(([k,n])=>{const id="mob_"+k;d(id,n,TABS.length,"#4f7f24",[]);I[id].mob=true;I[id].stack=1;I[id].img="textures/mobs/"+k+".png"});
+const isMob=id=>!!(I[id]&&I[id].mob);
+const slotsOf=(n,id)=>isMob(id)?0:Math.ceil(n/stackOf(id));
+// ===== Filled buckets: right-click a source block or a mob. BUCKET_FROM is what the Step-by-Step sentence shows =====
+// Fish, axolotls and tadpoles are caught with a Water Bucket; cows and large sulfur cubes with an empty Bucket.
+const BUCKET_FROM={};
+[["water_bucket","water","Water"],["lava_bucket","lava","Lava"],["powder_snow_bucket","powder_snow","Powder Snow"]].forEach(([id,k,name])=>BUCKET_FROM[id]={name,img:"textures/sources/"+k+".png",col:"#888"});
+[["milk_bucket","cow","bucket"],["cod_bucket","cod","water_bucket"],["salmon_bucket","salmon","water_bucket"],["tropical_fish_bucket","tropical_fish","water_bucket"],["pufferfish_bucket","pufferfish","water_bucket"],["axolotl_bucket","axolotl","water_bucket"],["tadpole_bucket","tadpole","water_bucket"],["sulfur_cube_bucket","sulfur_cube","bucket"],["powder_snow_bucket",null,"bucket"]].forEach(([id,mob,held])=>{
+  I[id].rec=[R((held=="bucket"?"Bucket":"Water Bucket")+" on "+(mob?I["mob_"+mob].name:"Powder Snow"),1,{[held]:1},"i","Bucket")];
+  if(mob)BUCKET_FROM[id]=I["mob_"+mob];
+});
 // ===== Operator Utilities order: matches the in-game tab (screenshot 1) =====
 // Edit OP_ORDER to change it. Light is only the level 15 icon (levels 0-14 and the paintings are crossed out in the screenshot, so they are not included).
 // The Test Block (Log / Fail / Accept) items are new and use textures cut from the screenshot (rename them in the d(...) lines below if the game calls them something else).
@@ -1684,6 +1707,15 @@ const RM={
   const an=/^(awkward|mundane|thick)$/.test(k)?"Tipped Arrow ("+name.replace(" Potion","")+")":name.replace("Potion of","Arrow of");
   reg("tipped_arrow_"+k,an,6,[R("8 Arrows + Lingering Potion",8,{arrow:8,["lingering_potion_"+k]:1},"c3")],0);arr.push("tipped_arrow_"+k);
  });
+ // Mundane Potion: Water Bottle + any one of these (Redstone is the main recipe). Potion, Splash and Lingering Mundane share one ingredient dropdown
+ // (picking it in one window sets it in all three, see MUNDANE_LINK / tpPick), because Splash and Lingering are brewed from the Mundane Potion.
+ const MU=["redstone","spider_eye","cobweb","ice_ball","glistering_melon_slice","breeze_rod","magma_cream","slime_block","blaze_powder","ghast_tear","rabbit_foot","sugar","stone"].filter(x=>I[x]);
+ window.MU_ITEMS=MU; // registered as the "mundane_ing" tag right after TAGS is defined
+ const muVar=(inp,x,lab,gl)=>{const r=R(lab,1,inp,"b");r.gk="mu";r.gl=gl;r.tg=["mundane_ing"];r.tv=[x];return r};
+ I.potion_mundane.rec=MU.map(x=>muVar({potion:1,[x]:1},x,"Water Bottle + "+item(x),"Water Bottle +"));
+ I.splash_potion_mundane.rec=MU.map(x=>muVar({potion_mundane:1,gunpowder:1},x,"Water Bottle + "+item(x)+", then + Gunpowder","Base: Water Bottle +"));
+ I.lingering_potion_mundane.rec=MU.map(x=>muVar({splash_potion_mundane:1,dragon_breath:1},x,"Water Bottle + "+item(x)+", then + Gunpowder, + Dragon's Breath","Base: Water Bottle +"));
+ window.MUNDANE_LINK=["potion_mundane","splash_potion_mundane","lingering_potion_mundane"];
  // existing generic items: Water Bottle, Splash, Lingering
  I.potion.name="Water Bottle";I.potion.rec=[R("Glass Bottle + Water",1,{glass_bottle:1},"i","Water")];
  I.splash_potion.rec=[R("Water Bottle + Gunpowder",1,{potion:1,gunpowder:1},"b")];
@@ -1733,7 +1765,7 @@ const ensureRaw=it=>{if(it&&it.rec&&it.rec.length&&!it.rec.some(r=>r.t=="r"))it.
 Object.values(I).forEach(ensureRaw);
 // ---- Recipe set v2: extra recipes and a new default order for built-in items ----
 // Recipe numbers changed for some items, so saved picks are mapped to the new numbers once (RECMIG, see migSel).
-const RV=7,RECMIG={},RECMIG3={},RECMIG4={},RECMIG5={},RECMIG6={},RECMIG7={};
+const RV=10,RECMIG10={},RECMIG9={},RECMIG={},RECMIG3={},RECMIG4={},RECMIG5={},RECMIG6={},RECMIG7={},RECMIG8={};
 (function(){
   const old={};Object.keys(I).forEach(id=>{if(I[id].rec.length)old[id]=I[id].rec.slice()});
   const raw=()=>R("Raw Material",1,{},"r");
@@ -1770,10 +1802,11 @@ const TAGS={
   planks:{n:"Planks",base:"oak_planks",items:WOODS.map(w=>w+"_planks")},
   slabs:{n:"Wooden slabs",base:"oak_slab",items:WOODS.map(w=>w+"_slab")},
   logs:{n:"Logs",base:"oak_log",items:[].concat(LOGWOODS.map(w=>w+"_log"),LOGWOODS.map(w=>w+"_wood"),LOGWOODS.map(w=>"stripped_"+w+"_log"),LOGWOODS.map(w=>"stripped_"+w+"_wood"))}};
+TAGS.mundane_ing={n:"Ingredients",base:null,items:window.MU_ITEMS};
 Object.keys(TAGS).forEach(t=>{TAGS[t].items=TAGS[t].items.filter(k=>I[k])});
 const TAGWORD={stone:/\bCobblestone\b/g,planks:/\bPlanks?\b/g,slabs:/\bSlabs?\b/g,logs:/\bLogs?\b/g};
 const tagOf=k=>Object.keys(TAGS).find(t=>TAGS[t].base===k);
-const tagHead=(t,k)=>t!=="logs"?"":/^stripped_.*_wood$/.test(k)?"Stripped wood":/^stripped_/.test(k)?"Stripped logs":/_wood$/.test(k)?"Wood":"Logs";
+const tagHead=(t,k)=>t!=="logs"&&t!=="logsn"?"":/^stripped_.*_(wood|hyphae)$/.test(k)?"Stripped wood":/^stripped_/.test(k)?"Stripped logs":/_(wood|hyphae)$/.test(k)?"Wood":"Logs";
 // Items that take a wood choice (every bed too). Anything not listed keeps its recipes as they are.
 const WOODEXP=["crafting_table","chest","barrel","piston","stick","wood_pickaxe","wood_axe","wood_shovel","wood_hoe","wood_sword","wooden_spear","shield","bowl","bookshelf","chiseled_bookshelf",
   "jukebox","note_block","smithing_table","loom","cartography_table","fletching_table","grindstone","tripwire_hook","beehive","composter","lectern","daylight_detector","smoker","campfire","soul_campfire","charcoal","furnace"]
@@ -1886,6 +1919,19 @@ const WOODEXP=["crafting_table","chest","barrel","piston","stick","wood_pickaxe"
   fx("lead",r=>r.t==="c3",{label:"5 String",in:{string:5},out:2,g:[["string",1],["string",1],null,["string",1],["string",1],null,null,null,["string",1]]});
   fx("lodestone",r=>r.t==="c3",{label:"8 Chiseled Stone Bricks, 1 Iron Ingot",in:{chiseled_stone_bricks:8,iron_ingot:1},g:[["chiseled_stone_bricks",1],["chiseled_stone_bricks",1],["chiseled_stone_bricks",1],["chiseled_stone_bricks",1],["iron_ingot",1],["chiseled_stone_bricks",1],["chiseled_stone_bricks",1],["chiseled_stone_bricks",1],["chiseled_stone_bricks",1]]});
   fx("wolf_armor",r=>r.t==="c3",{label:"6 Armadillo Scutes",in:{armadillo_scute:6},g:[["armadillo_scute",1],null,null,["armadillo_scute",1],["armadillo_scute",1],["armadillo_scute",1],["armadillo_scute",1],null,["armadillo_scute",1]]});
+  // 16 cushions: 3 wool slabs of the same colour in a horizontal line (was drawn as an L shape)
+  ["white","orange","magenta","light_blue","yellow","lime","pink","gray","light_gray","cyan","purple","blue","brown","green","red","black"].forEach(c=>{const w=c+"_wool_slab";
+    fx(c+"_cushion",r=>r.t==="c3"&&r.in&&r.in[w]===3,{g:[null,null,null,[w,1],[w,1],[w,1],null,null,null]})});
+  // Straw Bed: 3 hay bales in a horizontal line
+  fx("straw_bed",r=>r.t==="c3"&&r.in&&r.in.hay_bale===3,{g:[null,null,null,["hay_bale",1],["hay_bale",1],["hay_bale",1],null,null,null]});
+  // nuggets: smelting old copper / iron / gold gear gives 1 nugget each. ONE "Smelt Gear" recipe with a gear dropdown (same mechanism as the Stick's planks dropdown)
+  const NG=(nug,ids)=>{ids=ids.filter(k=>I[k]);ids.forEach(k=>A(nug,"Smelt "+I[k].name,1,{[k]:1},"f"));
+    const tag="gear_"+nug;TAGS[tag]={n:"Gear",base:null,items:ids};
+    I[nug].rec.forEach(r=>{const k=r.t==="f"&&r.in&&Object.keys(r.in);if(k&&k.length===1&&ids.includes(k[0])){r.gk="sm";r.gl="Smelt Gear";r.tg=[tag];r.tv=[k[0]]}})};
+  const GR=(m,sp,hr,na)=>[m+"_pickaxe",m+"_shovel",m+"_axe",m+"_hoe",m+"_sword",sp,m+"_helmet",m+"_chestplate",m+"_leggings",m+"_boots",hr,na];
+  NG("copper_nugget",GR("copper","copper_spear","copper_horse_armor","copper_nautilus_armor"));
+  NG("iron_nugget",[...GR("iron","iron_spear","iron_horse_armor","chainmail_helmet"),"chainmail_chestplate","chainmail_leggings","chainmail_boots","iron_nautilus_armor"]);
+  NG("gold_nugget",GR("gold","golden_spear","golden_horse_armor","golden_nautilus_armor"));
   fx("calcite_pillar",r=>r.t==="c2",{label:"2 Calcite",out:2});
   fx("chiseled_sulfur",r=>r.t==="c2",{label:"2 Sulfur Slabs",in:{sulfur_slab:2}});
   fx("chiseled_cinnabar",r=>r.t==="c2",{label:"2 Cinnabar Slabs",in:{cinnabar_slab:2}});
@@ -1983,7 +2029,6 @@ const WOODEXP=["crafting_table","chest","barrel","piston","stick","wood_pickaxe"
   A("muddy_mangrove_roots","1 Mud, 1 Mangrove Roots",1,{"mud":1,"mangrove_roots":1});
   A("name_tag","1 Iron Nugget, 1 Paper",1,{"iron_nugget":1,"paper":1},"c2",[null,["iron_nugget",1],["paper",1],null]);
   A("nether_wart_block","9 Nether Wart",1,{"nether_wart":9});
-  A("netherite_horse_armor","Netherite Upgrade Smithing Template + Diamond Horse Armor + Netherite Ingot",1,{"netherite_upgrade_smithing_template":1,"diamond_horse_armor":1,"netherite_ingot":1});
   A("netherite_ingot","1 Block of Netherite",9,{"netherite_block":1});
   A("netherite_upgrade_smithing_template","7 Diamond, 1 Netherite Upgrade Smithing Template, 1 Netherrack",2,{"diamond":7,"netherite_upgrade_smithing_template":1,"netherrack":1},"c3",[["diamond",1],["netherite_upgrade_smithing_template",1],["diamond",1],["diamond",1],["netherrack",1],["diamond",1],["diamond",1],["diamond",1],["diamond",1]]);
   A("orange_dye","1 Open Eyeblossom",1,{"open_eyeblossom":1});
@@ -2390,7 +2435,7 @@ const WOODEXP=["crafting_table","chest","barrel","piston","stick","wood_pickaxe"
   ["bucket",0,"3 Iron","c3","# #\n # ",{"#":"iron_ingot"}],
   ["bundle",0,"String + Leather","c2","-\n#",{"-":"string","#":"leather"}],
   ["cake",0,"3 Milk, 2 Sugar, Egg, 3 Wheat","c3","AAA\nBEB\nCCC",{"A":"milk_bucket","B":"sugar","E":"egg","C":"wheat"}],
-  ["calibrated_sculk_sensor",0,"Sculk Sensor + 3 Amethyst Shards","c3"," # \n#X#",{"#":"amethyst_shard","X":"sculk_sensor"}],
+  ["calibrated_sculk_sensor",0,"Sculk Sensor + 3 Amethyst Shards","c3","   \n # \n#X#",{"#":"amethyst_shard","X":"sculk_sensor"}],
   ["campfire",0,"3 Sticks, Coal, 3 Oak Logs","c3"," S \nSCS\nLLL",{"S":"stick","C":"coal","L":"oak_log"}],
   ["campfire",1,"3 Sticks, Coal, 3 Spruce Logs","c3"," S \nSCS\nLLL",{"S":"stick","C":"coal","L":"spruce_log"}],
   ["campfire",2,"3 Sticks, Coal, 3 Birch Logs","c3"," S \nSCS\nLLL",{"S":"stick","C":"coal","L":"birch_log"}],
@@ -2692,6 +2737,8 @@ const WOODEXP=["crafting_table","chest","barrel","piston","stick","wood_pickaxe"
   ["composter",11,"7 Oak Warped Slabs","c3","# #\n# #\n###",{"#":"warped_slab"}],
   ["composter",12,"7 Oak Poplar Slabs","c3","# #\n# #\n###",{"#":"poplar_slab"}],
   ["conduit",0,"8 Nautilus Shells + Heart of the Sea","c3","###\n#X#\n###",{"#":"nautilus_shell","X":"heart_of_the_sea"}],
+  ["bread",0,"3 Wheat","c3","\n###",{"#":"wheat"}],
+  ["paper",0,"3 Sugar Cane","c3","\n###",{"#":"sugar_cane"}],
   ["cookie",0,"2 Wheat, 1 Cocoa","c3","#X#",{"#":"wheat","X":"cocoa"}],
   ["copper_axe",0,"3 Copper, 2 Sticks","c3","XX\nX#\n #",{"X":"copper_ingot","#":"stick"}],
   ["copper_boots",0,"4 Copper Ingots","c3","X X\nX X",{"X":"copper_ingot"}],
@@ -2938,7 +2985,7 @@ const WOODEXP=["crafting_table","chest","barrel","piston","stick","wood_pickaxe"
   ["red_terracotta",0,"8 Terracotta + Dye","c3","###\n#X#\n###",{"#":"terracotta","X":"red_dye"}],
   ["redstone_lamp",0,"4 Redstone + Glowstone","c3"," R \nRGR\n R ",{"R":"redstone","G":"glowstone"}],
   ["redstone_torch",0,"Redstone + Stick","c2","X\n#",{"X":"redstone","#":"stick"}],
-  ["repeater",0,"Torch \u00d72, Redstone, 3 Stone","c3","#X#\nIII",{"#":"redstone_torch","X":"redstone","I":"stone"}],
+  ["repeater",0,"Torch \u00d72, Redstone, 3 Stone","c3","   \n#X#\nIII",{"#":"redstone_torch","X":"redstone","I":"stone"}],
   ["respawn_anchor",0,"6 Crying Obsidian + 3 Glowstone","c3","OOO\nGGG\nOOO",{"O":"crying_obsidian","G":"glowstone"}],
   ["scaffolding",0,"6 Bamboo + String","c3","I~I\nI I\nI I",{"I":"bamboo","~":"string"}],
   ["sea_lantern",0,"4 Shards + 5 Crystals","c3","SCS\nCCC\nSCS",{"S":"prismarine_shard","C":"prismarine_crystals"}],
@@ -2956,7 +3003,7 @@ const WOODEXP=["crafting_table","chest","barrel","piston","stick","wood_pickaxe"
   ["shield",10,"6 Crimson Planks, 1 Iron","c3","WoW\nWWW\n W ",{"W":"crimson_planks","o":"iron_ingot"}],
   ["shield",11,"6 Warped Planks, 1 Iron","c3","WoW\nWWW\n W ",{"W":"warped_planks","o":"iron_ingot"}],
   ["shield",12,"6 Poplar Planks, 1 Iron","c3","WoW\nWWW\n W ",{"W":"poplar_planks","o":"iron_ingot"}],
-  ["shulker_box",0,"2 Shulker Shells + Chest","c3","-\n#\n-",{"-":"shulker_shell","#":"chest"}],
+  ["shulker_box",0,"2 Shulker Shells + Chest","c3"," - \n # \n - ",{"-":"shulker_shell","#":"chest"}],
   ["smithing_table",0,"2 Iron + 4 Oak Planks","c3","@@\n##\n##",{"@":"iron_ingot","#":"oak_planks"}],
   ["smithing_table",1,"2 Iron + 4 Spruce Planks","c3","@@\n##\n##",{"@":"iron_ingot","#":"spruce_planks"}],
   ["smithing_table",2,"2 Iron + 4 Birch Planks","c3","@@\n##\n##",{"@":"iron_ingot","#":"birch_planks"}],
@@ -3236,6 +3283,9 @@ const WOODEXP=["crafting_table","chest","barrel","piston","stick","wood_pickaxe"
   ["yellow_terracotta",0,"8 Terracotta + Dye","c3","###\n#X#\n###",{"#":"terracotta","X":"yellow_dye"}]
   ].forEach(([id,i,label,t,rows,key])=>{const r=I[id]&&I[id].rec[i];if(!r||r.label!==label)return;
     const W=t==="c2"?2:3,g=new Array(W*W).fill(null);rows.split("\n").forEach((row,y)=>{for(let x=0;x<row.length;x++)if(row[x]!==" ")g[y*W+x]=[key[row[x]],1]});r.t=t==="c2"?"c3":t;r.g=g});
+  // Glass panes (6 glass in a row of 3 x 2) sit in the middle and bottom rows, not the top two.
+  Object.keys(I).filter(id=>id.endsWith("glass_pane")).forEach(id=>I[id].rec.forEach(r=>{const e=Object.entries(r.in||{});
+    if(!r.g&&e.length===1&&e[0][1]===6)r.g=[null,null,null,...Array.from({length:6},()=>[e[0][0],1])]}));
   Object.keys(old).forEach(id=>{const it=I[id],m=old[id].map(r=>{const j=it.rec.indexOf(r);return j<0?0:j});if(m.some((j,i)=>j!==i))RECMIG5[id]=m});
 })();
 // There is only one crafting type now ("Crafting"). Old 2x2 recipes become normal crafting recipes: their 4 slots move into the top-left of the 3x3 grid.
@@ -3269,6 +3319,40 @@ Object.values(I).forEach(it=>(it.rec||[]).forEach(r=>{if(r.t==="c2")r.t="c3";if(
     const m=old.map(r=>{const j=it.rec.indexOf(r);return j<0?at:j});if(m.some((j,i)=>j!==i))RECMIG6[id]=m};
   cols.forEach(k=>{add(k+"_wool","wool","","Wool + ");add(k+"_bed","bed","","Bed + ")});
 })();
+// ---- Dyeing (v8), same dropdown as the wool / bed re-dye above ----
+// 1) Back to white: White Wool Slab / Wool Stairs / Carpet / Cushion / Harness = any coloured one + White Dye (dropdown of the colours).
+// 2) Coloured Shulker Boxes: <Shulker Box or any other coloured Shulker Box> + <Colour> Dye (the plain Shulker Box is the default, first in the list).
+// Added where the old plain recipe was (shulker) or before Raw Material (white), so the default recipe does not change. Saved recipe numbers are mapped once (RECMIG8, recipe version 8).
+(function(){
+  const cols=["white","orange","magenta","light_blue","yellow","lime","pink","gray","light_gray","cyan","purple","blue","brown","green","red","black"];
+  const cn=k=>I[k+"_dye"]?I[k+"_dye"].name.replace(/ Dye$/,""):k;
+  const grp=(id,srcs,dye,tag,tagName,gl,replace)=>{const it=I[id];srcs=srcs.filter(x=>I[x]);if(!it||!I[dye]||!srcs.length)return;
+    TAGS[tag]={n:tagName,base:null,items:srcs};
+    const old=it.rec.slice(),nm=cn(dye.replace(/_dye$/,""));
+    const vars=srcs.map(x=>({label:I[x].name+" + "+nm+" Dye",out:1,in:{[x]:1,[dye]:1},gk:"dy",gl:gl+" + "+nm+" Dye",tg:[tag],tv:[x]}));
+    let at=replace?it.rec.findIndex(r=>r.t!=="r"&&r.in&&Object.keys(r.in).length===2&&r.in[dye]&&r.in.shulker_box&&!r.gk):-1;
+    if(at>=0)it.rec.splice(at,1,...vars);else{at=it.rec.findIndex(r=>r.t==="r");if(at<0)at=it.rec.length;it.rec.splice(at,0,...vars)}
+    const m=old.map(r=>{const j=it.rec.indexOf(r);return j<0?at:j});if(m.some((j,i)=>j!==i))RECMIG8[id]=m};
+  [["wool_slab","Wool slabs"],["wool_stairs","Wool stairs"],["carpet","Carpets"],["cushion","Cushions"],["harness","Harnesses"]].forEach(([kind,tn])=>{
+    const w=I["white_"+kind];if(!w)return;
+    grp("white_"+kind,cols.filter(c=>c!=="white").map(c=>c+"_"+kind),"white_dye","wd_white_"+kind,tn,w.name.replace(/^White /,""),false)});
+  cols.forEach(c=>grp(c+"_shulker_box",["shulker_box"].concat(cols.filter(x=>x!==c).map(x=>x+"_shulker_box")),c+"_dye","sd_"+c+"_shulker_box","Shulker Boxes","Shulker Box",true));
+})();
+// ---- Dyeing (v9): every colour can be re-dyed from any other colour, like wool and beds ----
+// Wool Slab / Wool Stairs / Carpet / Cushion / Harness: <any other colour> + <Colour> Dye (White is the default, first in the list).
+// Bundles: <Bundle or any other coloured Bundle> + <Colour> Dye (the plain Bundle is the default).
+// Replaces the old single recipe in place, so the default recipe does not change. Saved recipe numbers are mapped once (RECMIG9, recipe version 9).
+(function(){
+  const cols=["white","orange","magenta","light_blue","yellow","lime","pink","gray","light_gray","cyan","purple","blue","brown","green","red","black"];
+  const add=(c,kind,tn,plain)=>{const id=c+"_"+kind,it=I[id],dye=c+"_dye";if(!it||!I[dye])return;
+    const srcs=(plain?[plain]:[]).concat(cols.filter(x=>x!==c).map(x=>x+"_"+kind)).filter(x=>I[x]),base=plain||"white_"+kind;
+    const at0=it.rec.findIndex(r=>r.t!=="r"&&!r.gk&&r.in&&Object.keys(r.in).length===2&&r.in[dye]&&r.in[base]);if(at0<0)return; // white ones already have their list
+    const tag="d9_"+id,nm=I[dye].name,gl=I[base].name.replace(/^White /,"")+" + "+nm;TAGS[tag]={n:tn,base:null,items:srcs};
+    const old=it.rec.slice();
+    it.rec.splice(at0,1,...srcs.map(x=>({label:I[x].name+" + "+nm,out:1,in:{[x]:1,[dye]:1},gk:"dy",gl,tg:[tag],tv:[x]})));
+    const m=old.map(r=>{const j=it.rec.indexOf(r);return j<0?at0:j});if(m.some((j,i)=>j!==i))RECMIG9[id]=m};
+  cols.forEach(c=>{[["wool_slab","Wool slabs"],["wool_stairs","Wool stairs"],["carpet","Carpets"],["cushion","Cushions"],["harness","Harnesses"]].forEach(([k,tn])=>add(c,k,tn));add(c,"bundle","Bundles","bundle")});
+})();
 // Leather: Raw Material is the main recipe (4 Rabbit Hide stays as the other option). Saved picks are mapped to the new order.
 (function(){const it=I.leather;if(!it||!it.rec.length||it.rec[0].t==="r")return;
   const old=it.rec.slice(),raw=old.filter(r=>r.t==="r"),rest=old.filter(r=>r.t!=="r");if(!raw.length)return;
@@ -3285,7 +3369,10 @@ function migSel(id,i,rv){rv=rv||0;if(rv>=RV)return i;
   if(rv<4){const m=RECMIG4[id];if(m&&m[j]!=null&&m[j]>=0)j=m[j]}
   if(rv<5){const m=RECMIG5[id];if(m&&m[j]!=null&&m[j]>=0)j=m[j]}
   if(rv<6){const m=RECMIG6[id];if(m&&m[j]!=null&&m[j]>=0)j=m[j]}
-  if(rv<7){const m=RECMIG7[id];if(m&&m[j]!=null&&m[j]>=0)j=m[j]}return j}
+  if(rv<7){const m=RECMIG7[id];if(m&&m[j]!=null&&m[j]>=0)j=m[j]}
+  if(rv<8){const m=RECMIG8[id];if(m&&m[j]!=null&&m[j]>=0)j=m[j]}
+  if(rv<9){const m=RECMIG9[id];if(m&&m[j]!=null&&m[j]>=0)j=m[j]}
+  if(rv<10){const m=RECMIG10[id];if(m&&m[j]!=null&&m[j]>=0)j=m[j]}return j}
 // A recipe you pick is saved (bb_state_v1: sel + man) and stays until you press "Change back to default recipe".
 const manIds=()=>Object.keys(S.man).filter(id=>S.man[id]&&I[id]);
 function resetRecipe(id){delete S.sel[id];delete S.man[id];if(S.eff)delete S.eff[id]}
@@ -3346,8 +3433,103 @@ function computeEff(){S.eff={};if(!S.auto||!S.have)return;
     }
     S.eff=eff;if(JSON.stringify(eff)===before)break}
 }
+// ---- Alternative ingredients (v10): the game accepts more than the one item the recipe shows ----
+// Stone tools, Stone Sword, Stone Spear, Brewing Stand: Cobblestone, Blackstone or Cobbled Deepslate. Painting: Wool of any of the 16 colours.
+// The shown recipe stays first (the default); the other choices follow it as one group with a dropdown. Saved recipe numbers are mapped once (RECMIG10).
+(function(){
+  const COLS=["white","orange","magenta","light_blue","yellow","lime","pink","gray","light_gray","cyan","purple","blue","brown","green","red","black"];
+  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const alt=(id,base,items,word,tn,glw)=>{const it=I[id];items=items.filter(k=>I[k]);if(!it||!I[base]||items.length<2)return;
+    const at=it.rec.findIndex(r=>r.t!=="r"&&!r.gk&&r.in&&r.in[base]);if(at<0)return;
+    const r=it.rec[at],old=it.rec.slice(),tag="alt_"+id;TAGS[tag]={n:tn,base:null,items};
+    const gl=r.label.replace(new RegExp("\\b"+esc(word)+"\\b","g"),glw||(word==="Cobblestone"?"Stone Blocks":"Wool"));
+    const vars=items.map(k=>{const inn={};for(const x in r.in)inn[x===base?k:x]=r.in[x];
+      const v=Object.assign({},r,{label:r.label.replace(new RegExp("\\b"+esc(word)+"\\b","g"),I[k].name),in:inn,gk:"alt",gl,tg:[tag],tv:[k]});
+      if(r.g)v.g=r.g.map(x=>x?[x[0]===base?k:x[0],x[1]]:null);return v});
+    it.rec.splice(at,1,...vars);
+    const m=old.map(x=>{const j=it.rec.indexOf(x);return j<0?at:j});if(m.some((j,i)=>j!==i))RECMIG10[id]=m};
+  const STONE=["cobblestone","blackstone","cobbled_deepslate"];
+  ["stone_pickaxe","stone_axe","stone_shovel","stone_hoe","stone_sword","stone_spear","brewing_stand"].forEach(id=>alt(id,"cobblestone",STONE,"Cobblestone","Stone blocks"));
+  alt("painting","white_wool",COLS.map(c=>c+"_wool"),"Wool","Wool");
+  // ---- Alternative ingredients (v10, part 2) ----
+// Campfire, Soul Campfire, Smoker: any log, plus Crimson / Warped stems and hyphae (stripped or not). Cake, Pumpkin Pie: Egg, Blue Egg or Brown Egg.
+  // Mushroom Stew, Suspicious Stew: each of the two mushrooms can be Red, Brown or Shelf Mushroom (Red + Brown is the default).
+  alt("cake","egg",["egg","blue_egg","brown_egg"],"Egg","Eggs","Egg");
+  alt("pumpkin_pie","egg",["egg","blue_egg","brown_egg"],"Egg","Eggs","Egg");
+  alt("name_tag","iron_nugget",["iron_nugget","copper_nugget","gold_nugget"],"Iron Nugget","Nuggets","Nugget");
+  alt("tnt","sand",["sand","red_sand"],"Sand","Sand","Sand");
+  {const it=I.name_tag;if(it){const old=it.rec.slice(),raw=old.filter(r=>r.t==="r");it.rec=old.filter(r=>r.t!=="r").concat(raw); // the crafting recipe is the main one, Raw Material comes last
+    const m=old.map(r=>it.rec.indexOf(r));if(m.some((j,i)=>j!==i))RECMIG10.name_tag=m;
+    // alt() above already numbered the variants after Raw Material, so map through its numbering: Raw Material (0) -> last, variants (1..3) -> 0..2
+    RECMIG10.name_tag=old.map((r,i)=>r.t==="r"?it.rec.length-1:i-1)}}
+  const NETH=["crimson","warped"].flatMap(w=>[w+"_stem",w+"_hyphae","stripped_"+w+"_stem","stripped_"+w+"_hyphae"]).filter(k=>I[k]);
+  {const rank=k=>["Logs","Wood","Stripped logs","Stripped wood"].indexOf(tagHead("logs",k));
+    // stems / hyphae sit with the other logs / wood in the same four groups (stable sort keeps the wood order inside each group)
+    TAGS.logsn={n:"Logs",base:null,items:TAGS.logs.items.concat(NETH).map((k,i)=>[k,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0])}}
+  ["campfire","soul_campfire","smoker"].forEach(id=>{const it=I[id];if(!it)return;
+    const old=it.rec.slice(),gks=[...new Set(it.rec.filter(r=>r.gk&&r.tg&&r.tg[0]==="logs").map(r=>r.gk))],out=[];
+    it.rec.forEach(r=>{out.push(r);if(!(r.gk&&gks.includes(r.gk)))return;r.tg=["logsn"];
+      const vs=it.rec.filter(x=>x.gk===r.gk);if(r!==vs[vs.length-1])return;const tpl=vs[0],b=tpl.tv[0];
+      NETH.forEach(k=>{const inn={};for(const x in tpl.in)inn[x===b?k:x]=tpl.in[x];
+        const v=Object.assign({},tpl,{label:tpl.label.replace(/Oak Logs?/,m=>I[k].name+(m.endsWith("s")&&!/Hyphae$/.test(I[k].name)?"s":"")),in:inn,tv:[k],tg:["logsn"]});
+        if(tpl.g)v.g=tpl.g.map(x=>x?[x[0]===b?k:x[0],x[1]]:null);out.push(v)})});
+    it.rec=out;const m=old.map(r=>it.rec.indexOf(r));if(m.some((j,i)=>j!==i))RECMIG10[id]=m});
+  // mushrooms
+  const MU=["red_mushroom","brown_mushroom","shelf_mushroom"].filter(k=>I[k]);
+  if(MU.length<2)return;
+  const pairs=[];MU.forEach(a=>MU.forEach(b=>pairs.push([a,b])));
+  pairs.sort((x,y)=>(y[0]==="red_mushroom"&&y[1]==="brown_mushroom")-(x[0]==="red_mushroom"&&x[1]==="brown_mushroom"));
+  const mush=(id,flowerTag,gl)=>{const it=I[id];if(!it)return;
+    const isMu=r=>r.t!=="r"&&!r.gk&&r.in&&r.in.red_mushroom&&r.in.brown_mushroom&&r.in.bowl;
+    const olds=it.rec.filter(isMu);if(!olds.length)return;
+    const old=it.rec.slice(),at=it.rec.indexOf(olds[0]);
+    const fl=olds.map(r=>Object.keys(r.in).find(k=>!["red_mushroom","brown_mushroom","bowl"].includes(k)));
+    const t1="mu1_"+id,t2="mu2_"+id,tf="fl_"+id;
+    TAGS[t1]={n:"Mushroom 1",base:null,items:MU};TAGS[t2]={n:"Mushroom 2",base:null,items:MU};
+    const flowers=fl.every(Boolean)?fl:[null];if(flowerTag&&fl.every(Boolean))TAGS[tf]={n:"Flower",base:null,items:fl};
+    const vars=[],first={};
+    flowers.forEach(f=>pairs.forEach(([a,b],pi)=>{const inn={};inn[a]=1;inn[b]=(inn[b]||0)+1;inn.bowl=1;if(f)inn[f]=1;
+      const v=Object.assign({},olds[0],{label:(f?"Bowl + ":"")+I[a].name+" + "+I[b].name+(f?" + "+I[f].name:" + Bowl"),in:inn,gk:"mu",gl,tg:f?[t1,t2,tf]:[t1,t2],tv:f?[a,b,f]:[a,b]});
+      if(pi===0)first[f]=vars.length;vars.push(v)}));
+    it.rec=old.filter(r=>!olds.includes(r));it.rec.splice(at,0,...vars);
+    const m=old.map(r=>{const j=it.rec.indexOf(r);if(j>=0)return j;const f=fl[olds.indexOf(r)];return at+(first[fl.every(Boolean)?f:null]||0)});
+    if(m.some((j,i)=>j!==i))RECMIG10[id]=m};
+  mush("mushroom_stew",false,"2 Mushrooms + Bowl");
+  mush("suspicious_stew",true,"Bowl + 2 Mushrooms + Flower");
+})();
+// ---- Dropdown for every repeated recipe (v10) ----
+// Any item with 2 or more Stonecutter / Smelting / Tool recipes (single ingredient each, amount made may differ), or other recipes of the SAME kind (same type, tool, amount made, amounts and layout) that differ only in ONE
+// ingredient (Stonecutter from Cobblestone / Stone, Smelt Coal Ore / Deepslate Coal Ore, ...) shows ONE recipe with a dropdown,
+// exactly like the planks dropdown. Variants stay separate recipes in it.rec, so recipe numbers, saved picks and share links do not change.
+(function(){
+  const gsig=(r,k)=>r.g?JSON.stringify(r.g.map(x=>x?(x[0]===k?["*",x[1]]:x):null)):"";
+  const strip=l=>l.replace(/\s*\([^)]*\)\s*$/,"");
+  Object.keys(I).forEach(id=>{const it=I[id];if(!it||!it.rec||it.rec.length<2)return;
+    const cand=it.rec.map(r=>{if(r.gk||r.t==="r"||!r.in)return[];const ks=Object.keys(r.in).filter(k=>I[k]);if(!ks.length||ks.length!==Object.keys(r.in).length)return[];
+      const ty=r.t||(/^Smelt/i.test(r.label)?"f":/^Strip/i.test(r.label)?"i":"c");
+      if(ks.length===1&&(ty==="s"||ty==="f"||ty==="i"))return[{k:ks[0],sig:"L|"+ty+"|"+(r.tool||"")}]; // same kind (Stonecutter / Smelting / Tool) with a single ingredient: group even when the amount made differs
+      return ks.map(k=>({k,sig:[r.t||"",r.tool||"",r.out,r.in[k],ks.filter(x=>x!==k).sort().map(x=>x+":"+r.in[x]).join(","),gsig(r,k)].join("|")}))});
+    const cnt={};cand.forEach(a=>a.forEach(c=>{(cnt[c.sig]=cnt[c.sig]||new Set()).add(c.k)}));
+    const used=new Set(),groups=[];
+    it.rec.forEach((r,i)=>{if(used.has(i))return;
+      let best=null;cand[i].forEach(c=>{const ks=cnt[c.sig];if(ks.size>=2&&(!best||ks.size>cnt[best.sig].size))best=c});
+      if(!best)return;
+      const idx=[];it.rec.forEach((x,j)=>{if(used.has(j))return;const c=cand[j].find(y=>y.sig===best.sig);if(c)idx.push([j,c.k])});
+      // one variant per ingredient (the first one found)
+      const seen=new Set(),pick=idx.filter(([j,k])=>seen.has(k)?false:(seen.add(k),true));
+      if(pick.length<2)return;pick.forEach(([j])=>used.add(j));groups.push(pick)});
+    groups.forEach((pick,gi)=>{
+      const items=pick.map(([j,k])=>k),vs=pick.map(([j])=>it.rec[j]);
+      const labs=vs.map((v,n)=>strip(v.label).replace(new RegExp(I[items[n]].name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/s$/,"s?"),"i"),"Ingredient"));
+      let gl=labs.every(l=>l===labs[0])?labs[0]:"";
+      if(!gl){const w=vs.map(v=>strip(v.label).split(" "));let n=0;while(w.every(x=>x[n]!==undefined&&x[n]===w[0][n]))n++;gl=w[0].slice(0,n).join(" ").trim()}
+      gl=gl.replace(/[\s,+]+$/,"");{const g2=gl.replace(/[\s,+]*Ingredient$/,"").replace(/[\s,+]+$/,"");if(/[A-Za-z]/.test(g2))gl=g2} // "Smelt Ingredient" -> "Smelt" (the dropdown sits right after the label)
+      if(!gl||gl==="Ingredient")gl=vs[0].t==="s"?"Stonecutter":vs[0].t==="f"?"Smelting":"Any ingredient";
+      const tag="ag_"+id+"_"+gi;TAGS[tag]={n:"Ingredients",base:null,items};
+      pick.forEach(([j,k],n)=>{const v=it.rec[j];v.gk="ag"+gi;v.gl=gl;v.tg=[tag];v.tv=[k]})})});
+})();
 // Recipe types. Outline colours: crafting = green, stonecutter = cyan, smelting = orange
-const TYPES={c3:{n:"Crafting",k:"c"},s:{n:"Stonecutter",k:"s"},f:{n:"Smelting",k:"f"},i:{n:"Tool",k:"i"},r:{n:"Raw material",k:"r"},b:{n:"Brewing",k:"b"}};
+const TYPES={c3:{n:"Crafting",k:"c"},s:{n:"Stonecutter",k:"s"},f:{n:"Smelting",k:"f"},i:{n:"Tool",k:"i"},r:{n:"Raw material",k:"r"},b:{n:"Brewing",k:"b"},m:{n:"Smithing",k:"m"}};
 const EX3=/_slab$|_sword$|^arrow$|^bread$|^cookie$|^bucket$/; // 3-in-a-row recipes are laid out in a row (small recipes without a saved grid use the top-left 2x2 slots)
 function recT(r,id){if(r.t=="c2")return"c3"; /* old 2x2 recipes are normal crafting now */if(r.t=="h")return"i"; /* old "Shears" type is now a Tool */if(r.t&&TYPES[r.t])return r.t;if(/^Strip/i.test(r.label))return"i";if(/^Smelt/i.test(r.label))return"f";
   return"c3"}
@@ -3359,6 +3541,7 @@ const TOOLPX={
   Shovel:["................","................","...........###..","..........#####.",".........######.","........#######.",".........#####..","........#####...",".......###.#....","......###.......",".....###........","....###.........","..####..........","..###...........","...##...........","................"],
   Hoe:["................",".......###......","......#####.....",".......#######..",".........#####..","..........####..",".........####...","........###.....",".......###......","......###.......",".....###........","....###.........","...###..........","..###...........","..##............","................"],
   Shears:["................","................","........#####...",".......#####.#..","......#####.##..",".....#####.###..","....#####.####..","....###..#####..","...###...####...","...###..####....","...########.....","..#..#####......","..#..###........","...##...........","................","................"],
+  Bucket:["................",".....######.....","...##########...","..##........##..","..#..........#..","..###......###..","..############..","..############..","..############..","..############..","..############..","...##########...","...##########...","....########....",".....######.....","................"],
   Water:["................",".....######.....","...##########...","..##........##..","..#..........#..","..###......###..","..############..","..############..","..############..","..############..","..############..","...##########...","...##########...","....########....",".....######.....","................"]};
 const toolIco=t=>{const g=TOOLPX[t];if(!g)return"";
   const d=g.map((row,y)=>[...row.matchAll(/#+/g)].map(m=>`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`).join("")).join("");
@@ -3373,7 +3556,8 @@ const GUI={
   c3:{img:"crafting3",w:176,h:79,ins:G3,out:[120,31,24]},
   f:{img:"furnace",w:176,h:79,ins:[[56,17]],fuel:[56,53],out:[112,31,24]},
   s:{img:"stonecutter",w:176,h:79,ins:[[56,35]],out:[112,31,24]},
-  b:{img:"brewing",w:176,h:82,ins:[[79,17]],bot:[[56,51],[79,58],[102,51]],fuel:[17,17]}};
+  b:{img:"brewing",w:176,h:82,ins:[[79,17]],bot:[[56,51],[79,58],[102,51]],fuel:[17,17]},
+  m:{img:"smithing",w:176,h:79,ins:[[20,35],[38,35],[56,35]],out:[112,31,24]}};
 const isPotion=k=>/^(splash_|lingering_)?potion(_|$)/.test(k);
 const gs=(pos,z,id,n)=>{const it=I[id];return `<span class="gs${z>16?" big":""}" style="left:calc(${pos[0]}px*var(--g));top:calc(${pos[1]}px*var(--g));width:calc(${z}px*var(--g));height:calc(${z}px*var(--g))" title="${it.name}">${icon(it)}${n>1?`<em>${n}</em>`:""}</span>`};
 // Items go into the grid slots in order. The recipe only stores amounts (not the shape), so the layout is approximate. If the total fits in the grid each item gets its own slot, otherwise one slot per item with a count.
@@ -3393,13 +3577,13 @@ function recGui(r,id,t){const g=GUI[t],ents=Object.entries(r.in).filter(([k])=>I
     if(g.out)h+=gs(g.out,g.out[2],id,r.out)}
   return `<div class="gui gui-${g.img}" style="width:calc(${g.w}px*var(--g));height:calc(${g.h}px*var(--g))">${h}</div>`}
 const recVis=(r,id)=>{const t=recT(r,id);return GUI[t]?`<div class="guiw">${recGui(r,id,t)}</div>`+(t==="b"?`<div class="gout">Result: ${icon(I[id])}<b>${I[id].name}</b></div>`:""):recRow(r,id)};
-function qty(n,id){const u=S.unit,z=stackOf(id);if(u=="single")return""+n;
+function qty(n,id){const u=S.unit,z=stackOf(id);if(u=="single"||isMob(id))return""+n;
   const parts=[];let r=n;
   if(u=="double"||u=="shulker"){const cap=(u=="double"?DOUBLE:CHEST)*z,b=Math.floor(r/cap);
     if(b){parts.push(b+(u=="double"?" double chest":" shulker box")+(b>1?(u=="double"?"s":"es"):""));r-=b*cap}}
   const st=z>1?Math.floor(r/z):0;if(st){parts.push(st+" stack"+(st>1?"s":""));r-=st*z}
   if(r||!parts.length)parts.push(""+r);return parts.join(" + ")}
-const subTxt=(n,id)=>S.unit=="single"?stk(n,id):n+" items";
+const subTxt=(n,id)=>isMob(id)?"Mob":S.unit=="single"?stk(n,id):n+" items";
 // ---- Wood dropdown (planks / wooden slabs / logs): UI helpers ----
 const gOf=(it,i)=>{const r=it.rec[i];if(!r||!r.gk)return null;const a=[];it.rec.forEach((x,j)=>{if(x.gk===r.gk)a.push(j)});return a};
 // What the recipe window lists: one entry per plain recipe and one per wood group (shown with the chosen variant, else the first)
@@ -3429,10 +3613,12 @@ function tpOpen(btn){tpClose();const [id,i,k]=btn.dataset.tp.split("|"),it=I[id]
   (on||p.querySelector(".tpo")).focus({preventScroll:true})}
 function tpPick(val){if(!TP)return;const {id,i,k}=TP,it=I[id],r=it.rec[i];if(!r)return tpClose();
   const tv=r.tv.slice();tv[k]=val;const j=findVar(it,r.gk,tv);tpClose();if(j<0)return;
-  S.sel[id]=j;S.man[id]=true;S.openSel=null;refresh();if($("dlg").open&&cur===id)drawRec()}
-const recOpt=(r,id,i,sel)=>`<button type="button" class="rec pk t-${TYPES[recT(r,id)].k} ${sel?"sel":""}" data-pick="${id}|${i}"><b>${r.label}</b><span class="tb">${isWait(r,id)?CLOCK:typeIcon(recT(r,id),recTool(r))} ${typeName(r,id)}</span>${recVis(r,id)}</button>`;
+  S.sel[id]=j;S.man[id]=true;
+  if(r.gk==='mu'&&window.MUNDANE_LINK&&MUNDANE_LINK.includes(id))MUNDANE_LINK.forEach(o=>{const q=findVar(I[o],'mu',tv);if(q>=0){S.sel[o]=q;S.man[o]=true}}); // same ingredient for Potion, Splash and Lingering
+  S.openSel=null;refresh();if($("dlg").open&&cur===id)drawRec()}
+const recOpt=(r,id,i,sel,grp)=>`<button type="button" class="rec pk t-${TYPES[recT(r,id)].k} ${sel?"sel":""}" data-pick="${id}|${i}"><b>${grp&&r.gl?r.gl:r.label}</b><span class="tb">${isWait(r,id)?CLOCK:typeIcon(recT(r,id),recTool(r))} ${typeName(r,id)}</span>${recVis(r,id)}</button>`;
 const recPicker=id=>{const it=I[id],sel=si(id),open=S.openSel==id;
-  return `<div class="rsw"><button class="btn rsb" type="button" data-rs="${id}" aria-expanded="${open}">Recipe: ${it.rec[sel].label}${S.auto&&!S.man[id]&&it.rec.length>1?" (auto)":""} ${open?"▴":"▾"}</button>${open?`<div class="rsl">${it.rec.map((r,i)=>recOpt(r,id,i,i==sel)).join("")}</div>`:""}</div>`};
+  return `<div class="rsw"><button class="btn rsb" type="button" data-rs="${id}" aria-expanded="${open}">Recipe: ${it.rec[sel].label}${S.auto&&!S.man[id]&&it.rec.length>1?" (auto)":""} ${open?"▴":"▾"}</button>${open?`<div class="rsl">${recEntries(it,sel).map(({i,gk,idx})=>recOpt(it.rec[i],id,i,gk?idx.includes(sel):i==sel,gk)).join("")}</div>`:""}</div>`};
 const recTool=r=>r.tool==="none"?"":r.t=="h"?"Shears":r.t=="r"?"":(r.tool||"Axe");
 // Recipes that just happen over time (copper weathering, coral drying out): shown as "Time" with a clock, not as a Tool
 const isWait=(r,id)=>recT(r,id)=="i"&&r.tool==="none"&&/^(Weathers over time|Dries out)$/.test(r.glab||r.label);
@@ -3441,7 +3627,8 @@ const typeName=(r,id)=>{const t=recT(r,id);if(isWait(r,id))return"Time";return t
 const POINT='<svg class="ti" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1l8 7-3.500.600 2 4-1.800.900-2-4L4 12z" fill="currentColor"/></svg>';
 const PICK='<svg class="ti" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.500 6C4.500 2.500 11.500 2.500 14.500 6l-1.600 1C10.800 4.800 5.200 4.800 3.100 7zM7 6.500h2L10.200 15H5.800z" fill="currentColor"/></svg>';
 const BREW='<svg class="ti" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 1h4v1H9v3l3.500 7.500A2 2 0 0 1 10.700 15H5.300a2 2 0 0 1-1.800-2.500L7 5V2H6z" fill="currentColor"/></svg>';
-const typeIcon=(t,tool)=>t=="i"||t=="h"?toolIco(tool)||POINT:t=="r"?PICK:t=="s"?SAW:t=="f"?FLAME:t=="b"?BREW:`<span class="gi g${t[1]}">${"<i></i>".repeat(t[1]*t[1])}</span>`;
+const ANVIL='<svg class="ti" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 2h14v4h-3c-.5 1.500-1.500 2-3 2.500V11h3v3H4v-3h3V8.500C5 8 4.200 7 3.800 6H1z" fill="currentColor"/></svg>';
+const typeIcon=(t,tool)=>t=="i"||t=="h"?toolIco(tool)||POINT:t=="r"?PICK:t=="s"?SAW:t=="f"?FLAME:t=="b"?BREW:t=="m"?ANVIL:`<span class="gi g${t[1]}">${"<i></i>".repeat(t[1]*t[1])}</span>`;
 // Fuel: 1 fuel item smelts this many items. Fuel is counted as one unit in the plan.
 S.rcol={};try{S.rcol=JSON.parse(localStorage.getItem("bb_rcol_v1")||"{}")||{}}catch(e){}
 S.steps=true;try{var _sv=localStorage.getItem("bb_steps_v1");if(_sv!==null)S.steps=_sv=="1"}catch(e){}
@@ -3459,26 +3646,47 @@ const GH={};const $=id=>document.getElementById(id)||(GH[id]||(GH[id]=(()=>{cons
 const ab=n=>n.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
 const icon=(it,c="ico")=>it.img?`<img class="${c} tex" src="${it.img}" alt="" loading="lazy" decoding="async">`:`<span class="${c}" style="background:${it.col};color:${lum(it.col)>150?'#111':'#fff'}">${ab(it)}</span>`;
 function lum(h){const n=parseInt(h.slice(1),16);return .3*(n>>16)+.59*((n>>8)&255)+.11*(n&255)}
-const stackTxt=(n,id)=>{const z=stackOf(id);if(z==1)return n>1?`${n} slots (does not stack)`:'';return n>=z?`${Math.floor(n/z)} stack${n>=2*z?'s':''}${z!=64?' of '+z:''}${n%z?' + '+n%z:''}`:''};
+const stackTxt=(n,id)=>{if(isMob(id))return'';const z=stackOf(id);if(z==1)return n>1?`${n} slots (does not stack)`:'';return n>=z?`${Math.floor(n/z)} stack${n>=2*z?'s':''}${z!=64?' of '+z:''}${n%z?' + '+n%z:''}`:''};
 
 const AZK="bb_az_v1",OK2="bb_order_v2",SVK="bb_surv_v1";
 // Items you cannot get as an item in normal Survival (creative/operator only, or never drops). Everything else stays.
-const NOSURV=new Set("bedrock barrier structure_void structure_block jigsaw command_block chain_command_block repeating_command_block command_block_minecart debug_stick knowledge_book light spawner trial_spawner vault reinforced_deepslate end_portal_frame budding_amethyst petrified_oak_slab suspicious_sand suspicious_gravel frogspawn farmland dirt_path player_head test_block test_instance_block test_block_accept test_block_fail test_block_log".split(" "));
-const notSurv=id=>{const it=I[id];if(!it||it.custom)return false;return it.tab==10||NOSURV.has(id)||/_spawn_egg$/.test(id)||/^infested_|^light_\d+$|^test_block/.test(id)||id=="potion_infested"};
+// Potion of Luck (and its splash / lingering / arrow forms) cannot be brewed or found, so it is Creative-only. Potion of Infestation CAN be brewed (Awkward Potion + Stone), so it stays.
+const NOSURV=new Set("mob_giant mob_illusioner bedrock barrier structure_void structure_block jigsaw command_block chain_command_block repeating_command_block command_block_minecart debug_stick knowledge_book light spawner trial_spawner vault reinforced_deepslate end_portal_frame budding_amethyst petrified_oak_slab suspicious_sand suspicious_gravel frogspawn farmland dirt_path player_head test_block test_instance_block test_block_accept test_block_fail test_block_log".split(" "));
+const notSurv=id=>{const it=I[id];if(!it||it.custom)return false;return it.tab==10||NOSURV.has(id)||/_spawn_egg$/.test(id)||/^infested_|^light_\d+$|^test_block/.test(id)||/^(splash_potion_|lingering_potion_|tipped_arrow_|potion_)luck$/.test(id)};
 S.surv=true;try{S.surv=localStorage.getItem(SVK)!="0"}catch(e){}
+// Category tabs on the item board: -1 = All, 0..10 = the creative tabs in TABS, TABS.length = Mobs (see MOB_LIST)
+const CATK="bb_cat_v1",CATS=["All",...TABS,"Mobs"];
+S.cat=-1;try{const c=localStorage.getItem(CATK);if(c!==null&&+c>=-1&&+c<=TABS.length)S.cat=+c}catch(e){}
 function boardIds(){
-  const q=S.q.trim().toLowerCase(),ok=id=>I[id]&&!id.startsWith("__")&&!HID.has(id)&&!(S.surv&&notSurv(id))&&(!q||I[id].name.toLowerCase().includes(q));
+  const q=S.q.trim().toLowerCase(),cat=q?-1:S.cat; // while you type in the search box it looks through every tab
+  const ok=id=>I[id]&&!id.startsWith("__")&&!HID.has(id)&&!(S.surv&&notSurv(id))&&(!q||bbMatch(I[id].name,q));
   const inB=new Set(BOARD);
-  let ids=BOARD.filter(ok).concat(q?Object.keys(I).filter(id=>!inB.has(id)&&ok(id)):[]); // search also finds items that are not on the board
+  // A tab shows its own list in the in-game order (T[cat]); an item that belongs to several tabs (Oak Log, Oak Door...) shows up in each.
+  // "All" and the search show every item once.
+  let ids=cat>=0?[...new Set(T[cat]||[])].filter(ok):BOARD.filter(ok).concat(q?Object.keys(I).filter(id=>!inB.has(id)&&ok(id)):[]); // search also finds items that are not on the board
   if(S.az)ids=ids.slice().sort((a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true}));
-  return ids;
+  return [...ids.filter(id=>S.list[id]),...ids.filter(id=>!S.list[id])]; // items with an amount go in front, each group keeps the chosen order
+}
+/* redraw the board when which items have an amount changes, but never between press and release (the click would miss) */
+let PD=false,gridKey="";
+const listKey=()=>Object.keys(S.list).sort().join();
+addEventListener("pointerdown",()=>{PD=true},true);
+["pointerup","pointercancel"].forEach(t=>addEventListener(t,()=>{PD=false;setTimeout(regroup,0)},true));
+function regroup(){
+  if(PD||PAGE!="board"||listKey()===gridKey)return;
+  drawGrid();
+  if(ED&&slotOf(ED)){slotOf(ED).classList.add("sel");placeInl()}
 }
 const slotNm=id=>`<span class="sname">${I[id].name}</span>`;
 function drawGrid(){
   if(PAGE!="board")return;
-  const q=S.q.trim(),ids=boardIds();
-  $("grid").innerHTML=ids.length?ids.map(id=>{const it=I[id];return `<button class="slot named${S.list[id]?' has':''}" data-id="${id}" title="${it.name}" aria-label="${it.name}">${icon(it)}${slotNm(id)}${S.list[id]?`<span class="cnt">${S.list[id]}</span>`:''}${S.del?'<span class="dx" aria-hidden="true">×</span>':''}</button>`}).join(""):`<p class="empty big">No items match "${q.replace(/[<>&"]/g,"")}".</p>`;
-  const bc=$("boardCount");bc.textContent=ids.length+(ids.length==1?" item":" items");
+  const q=S.q.trim(),ids=boardIds();gridKey=listKey();
+  const cs=$("catSeg");if(cs){if(!cs.children.length)cs.innerHTML=CATS.map((n,i)=>`<button class="tab" type="button" data-cat="${i-1}" aria-selected="false">${n.replace(/&/g,"&amp;")}</button>`).join("");
+    cs.classList.toggle("searching",!!q);cs.querySelectorAll("[data-cat]").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.cat===S.cat)))}
+  const emptyMsg=q?`No items match "${q.replace(/[<>&"]/g,"")}".`:S.surv&&(S.cat===9||S.cat===10)?`${CATS[S.cat+1]} are not Survival items. Turn off "Survival items only" to see them.`:"No items in this tab.";
+  $("grid").innerHTML=ids.length?ids.map(id=>{const it=I[id];return `<button class="slot named${S.list[id]?' has':''}" data-id="${id}" title="${it.name}" aria-label="${it.name}">${icon(it)}${slotNm(id)}${S.list[id]?`<span class="cnt">${S.list[id]}</span>`:''}${S.del?'<span class="dx" aria-hidden="true">×</span>':''}</button>`}).join(""):`<p class="empty big">${emptyMsg}</p>`;
+  const bc=$("boardCount");bc.textContent=ids.length+(!q&&S.cat===TABS.length?" mob":" item")+(ids.length==1?"":"s");
+  if(!q&&S.surv&&S.cat>=0&&T[S.cat]){const hid=new Set(T[S.cat].filter(id=>I[id]&&!id.startsWith("__")&&!HID.has(id)&&notSurv(id))).size;if(hid)bc.textContent+=` · ${hid} hidden by "Survival items only"`}
   const sv=$("survToggle");if(sv)sv.checked=!!S.surv;
   document.querySelectorAll("#sortSeg [data-sort]").forEach(b=>b.setAttribute("aria-selected",String((b.dataset.sort=="az")==!!S.az)));
 }
@@ -3494,8 +3702,8 @@ function calc(){
 function recChips(id,r){const e=Object.entries(r.in||{});if(r.t=="r"||!e.length)return"";const n=Math.ceil(S.list[id]/r.out);
   return e.map(([k,q])=>`<span class="lci">${icon(I[k])}<b>${q*n}</b> ${I[k].name}</span>`).join("")}
 function drawSide(){
-  computeEff();
-  const allIds=Object.keys(S.list),lq=(S.lq||"").trim().toLowerCase(),ids=lq?allIds.filter(id=>I[id].name.toLowerCase().includes(lq)):allIds;
+  computeEff();setTimeout(regroup,0);
+  const allIds=Object.keys(S.list),lq=(S.lq||"").trim().toLowerCase(),ids=lq?allIds.filter(id=>bbMatch(I[id].name,lq)):allIds;
   const lqi=document.getElementById("lq");if(lqi)lqi.hidden=!allIds.length;
   document.querySelectorAll("#grid .slot[data-id]").forEach(s=>s.classList.toggle("has",!!S.list[s.dataset.id]));
   $("list").innerHTML=ids.length?ids.map(id=>{const it=I[id];const r=it.rec[si(id)];
@@ -3512,7 +3720,7 @@ function openDlg(id){
   cur=id;RE.on=false;const it=I[id];
   $("dIco").outerHTML=icon(it).replace('class="ico','id="dIco" class="ico');
   $("dName").textContent=it.name;
-  $("dSub").textContent=it.rec.length?"Choose a recipe":"Raw material";
+  $("dSub").textContent=it.mob?"Mob":it.rec.length?"Choose a recipe":"Raw material";
   drawRec();
   if(!$("dlg").open)$("dlg").showModal();
 }
@@ -3526,10 +3734,11 @@ function drawRec(){
     html=recEntries(it,sel).map(({i,gk,idx})=>{const r=it.rec[i];return `<label class="rec t-${TYPES[recT(r,cur)].k}"><input type="radio" name="rc" value="${i}" ${(gk?idx.includes(sel):i==sel)?'checked':''}><b>${gk?r.gl:r.label}</b>${gk?tagBar(cur,i):""}<span class="tb">${isWait(r,cur)?CLOCK:typeIcon(recT(r,cur),recTool(r))} ${typeName(r,cur)}</span>${recVis(r,cur)}<small>${txt(r)}</small></label>`}).join("")+(it.rec.length<2?`<p class="stack">This item has only one recipe.</p>`:"");
   }
   if(it.custom)html+=`<button class="btn del" id="delC" type="button">Delete this custom item</button>`;
-  $("pRec").innerHTML=bar+html;
+  $("pRec").innerHTML=it.mob?`<p>${it.name} is a mob. Catch or farm it; it has no recipe.</p>`:bar+html;
   const b=$("delC");if(b)b.onclick=()=>delCustom(cur);
 }
 $("q").oninput=e=>{S.q=e.target.value;drawGrid()};
+if($("catSeg"))$("catSeg").onclick=e=>{const b=e.target.closest("[data-cat]");if(!b)return;S.cat=+b.dataset.cat;try{localStorage.setItem(CATK,String(S.cat))}catch(x){}drawGrid();const g=document.getElementById("gw");if(g)g.scrollTop=0};
 $("sortSeg").onclick=e=>{const b=e.target.closest("[data-sort]");if(!b)return;S.az=b.dataset.sort=="az";try{localStorage.setItem(AZK,S.az?"1":"0")}catch(x){}drawGrid()};
 const grid=$("grid");
 grid.onclick=e=>{const s=e.target.closest(".slot");if(s){if(S.del)hideItem(s.dataset.id);else openEdit(s.dataset.id)}};
@@ -3551,8 +3760,8 @@ document.addEventListener("scroll",e=>{if(TP&&!(e.target.closest&&e.target.close
 
 // ---- Recipe editor (v9): used by the recipe window and by Add a block/item ----
 // Click a slot: choose an item. Right-click: amount. Drag a filled slot: move / swap. Double-click: duplicate into the next empty slot. Small red x: clear the slot.
-const EDTY=[["c3","Crafting"],["f","Smelting"],["s","Stonecutter"],["b","Brewing"],["i","Tool"],["r","Raw material"]];
-const CAPG={c3:9,f:1,s:1,b:2,i:1,r:0};
+const EDTY=[["c3","Crafting"],["f","Smelting"],["s","Stonecutter"],["b","Brewing"],["m","Smithing"],["i","Tool"],["r","Raw material"]];
+const CAPG={c3:9,f:1,s:1,b:2,m:3,i:1,r:0};
 const inFromG=c=>{const m={};(c.g||[]).forEach(x=>{if(x&&I[x[0]]&&x[1]>0)m[x[0]]=(m[x[0]]||0)+x[1]});return m};
 function layoutG(items,t,id){ // put a flat list of [id,n] into the slots of type t
   const cap=CAPG[t];if(t==="b"){const ing=items.find(x=>!isPotion(x[0])),pot=items.find(x=>isPotion(x[0]));return[ing||null,pot||null]}
@@ -3590,7 +3799,7 @@ function mkEditor(host,cfg){
       if(t==="b"){h+=slot(g.ins[0],16,i,0,c.g[0],"slot",false);g.bot.forEach(p=>{h+=slot(p,16,i,1,c.g[1],"slot",false)});if(I.blaze_powder)h+=gs(g.fuel,16,"blaze_powder",1)}
       else{g.ins.forEach((p,k)=>{h+=slot(p,16,i,k,c.g[k],"slot",true)});if(t==="f"&&I[S.fuel])h+=gs(g.fuel,16,S.fuel,1);h+=slot(g.out,g.out[2],i,0,[null,c.out],"out")}
       return `<div class="guiw${t==="c2"?" sm":""}"><div class="gui gui-${g.img}" style="width:calc(${g.w}px*var(--g));height:calc(${g.h}px*var(--g))">${h}</div></div>`+(t==="b"?`<div class="gout">Result: ${icon(cfg.item())}<b>${cfg.item().name}</b></div>`:"")}
-    const tools=["Axe","Shovel","Hoe","Shears","Water","none"];
+    const tools=["Axe","Shovel","Hoe","Shears","Water","Bucket","none"];
     return `<div class="rv ed">${t==="i"?chip(i,0,c.g[0],"slot","Click to choose an item · right-click for amount")+`<span class="pl">with</span>${toolIco(c.tool||"Axe")}<select class="rtool" data-ed="tool" data-i="${i}" aria-label="Tool">${tools.map(x=>`<option value="${x}" ${(c.tool||"Axe")===x?"selected":""}>${x==="none"?"No tool":x}</option>`).join("")}</select>`:""}${t==="r"?"":`<span class="ar">→</span>`}${chip(i,0,[null,c.out],"out","Click to change how many it makes")}</div>`+(t==="r"?`<p class="hint" style="margin:4px 0 0">No ingredients: you gather it directly (for example with Silk Touch).</p>`:"")}
   E.draw=()=>{
     const html=`<div class="edbar"><b>${cfg.title||"Editing recipes"}</b><span class="hint" style="margin:0">Left-click a slot: choose an item. Right-click: change the amount (0 clears it). Hold and drag an item to move it. Double-click to duplicate. × clears a slot.</span></div>`+
@@ -3611,7 +3820,7 @@ function mkEditor(host,cfg){
     if(!out.length&&!(cfg.allowEmpty&&cfg.allowEmpty())){E.msg=cfg.emptyMsg||"Keep at least one recipe.";E.draw();return null}
     return out};
   // double-click: copy the item into the next empty slot
-  E.dup=(i,k)=>{const c=E.recs[i],x=c&&c.g&&c.g[k],n=c?CAPG[c.t]:0;if(!x||!n||c.t==="b"||c.t==="i")return;
+  E.dup=(i,k)=>{const c=E.recs[i],x=c&&c.g&&c.g[k],n=c?CAPG[c.t]:0;if(!x||!n||c.t==="b"||c.t==="i"||c.t==="m")return;
     for(let d=1;d<n;d++){const j=(k+d)%n;if(!c.g[j]){c.g[j]=[x[0],x[1]];E.msg="";E.draw();return}}
     E.msg="No empty slot left to copy into.";E.draw()};
   // drag a filled slot onto another slot: move it, or swap when the other slot is full
@@ -3723,7 +3932,7 @@ function saveNew(out){
   const saveErr=m=>{NE.msg=m;NE.draw()};
   $("nErr").textContent="";
   const name=$("nName").value.trim();if(!name)return nameErr("Please enter a name.");
-  const dup=Object.values(I).find(i=>i.id[0]!="_"&&i.name.toLowerCase()==name.toLowerCase());
+  const dup=Object.values(I).find(i=>i.id[0]!="_"&&!i.mob&&i.name.toLowerCase()==name.toLowerCase());
   if(dup&&!HID.has(dup.id))return nameErr("An item with that name already exists.");
   let rec=out;
   if(rec.every(r=>r.t=="r"))rec=[]; // only Raw Material: a plain raw item
@@ -3746,7 +3955,7 @@ function delCustom(id){
 // ---- Ingredient picker: a pop-up with the main item board ----
 const pk=$("pk");let pkRow=null,pkQ="";
 function drawPick(){
-  const q=pkQ.trim().toLowerCase(),inB=new Set(BOARD),ok=id=>I[id]&&!id.startsWith("__")&&!HID.has(id)&&(!q||I[id].name.toLowerCase().includes(q));
+  const q=pkQ.trim().toLowerCase(),inB=new Set(BOARD),ok=id=>I[id]&&!isMob(id)&&!id.startsWith("__")&&!HID.has(id)&&(!q||bbMatch(I[id].name,q));
   const ids=BOARD.filter(ok).concat(q?Object.keys(I).filter(id=>!inB.has(id)&&ok(id)):[]);
   $("pGrid").innerHTML=ids.length?ids.map(id=>`<button class="slot named" type="button" data-id="${id}" title="${I[id].name}" aria-label="${I[id].name}">${icon(I[id])}${slotNm(id)}</button>`).join(""):`<p class="empty big">No items found.</p>`;
 }
@@ -3791,12 +4000,20 @@ function build(){
 }
 let HV=null;                       // card under the mouse (hover preview)
 S.pq="";
-const pHit=id=>{const q=S.pq.trim().toLowerCase();if(!q)return true;const n=id=="__fuel"?"fuel "+I[S.fuel].name:I[id].name;return n.toLowerCase().includes(q)};
+const pHit=id=>bbMatch(id=="__fuel"?"Fuel: "+I[S.fuel].name:I[id].name,S.pq);
 // the plan search lights up the chain of every matching card, the same as hovering it
 function hlSet(){const e=eff();if(e)return chain(e);if(!S.pq.trim())return null;
   const s=new Set();Object.keys(PL.nodes).forEach(id=>{if(pHit(id))s.add(id)});return s} // search lights up only the matching cards, not their chains
 const searchOnly=()=>!eff()&&!!S.pq.trim(); // searching: no chain lines are lit
 const eff=()=>S.focus||(S.pq.trim()?null:HV)||S.only; // (hover preview is off while a search is active) pinned card > hover > focus-mode chain (whole chain lit when nothing is hovered or pinned)
+// Open every closed column that holds a card related to this one, so the whole line can be seen
+function openChain(id){const ch=chain(id);let changed=false;
+  $("flow").querySelectorAll(".col.closed").forEach(col=>{
+    if(![...col.querySelectorAll(".card")].some(c=>ch.has(c.dataset.id)))return;
+    delete S.rcol["f"+col.dataset.col];changed=true;col.classList.remove("closed");col.querySelector("[data-fcol]").setAttribute("aria-expanded","true")});
+  if(!changed)return;
+  try{localStorage.setItem("bb_rcol_v1",JSON.stringify(S.rcol))}catch(e){}
+  const t0=performance.now(),tick=()=>{arrows();if(performance.now()-t0<400)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 function chain(id){
   const s=new Set([id]);
   const up=x=>PL.edges.forEach(([a,b])=>{if(b==x&&!s.has(a)){s.add(a);up(a)}});
@@ -3804,7 +4021,7 @@ function chain(id){
   up(id);dn(id);return s;
 }
 const outs=id=>PL.edges.some(e=>e[0]==id);
-const isDirect=n=>isRaw(n.id)&&n.id!="__fuel"&&!outs(n.id); // base item only placed in the build, never used to craft
+const isDirect=n=>isRaw(n.id)&&!isMob(n.id)&&n.id!="__fuel"&&!outs(n.id); // base item only placed in the build, never used to craft
 const colName=d=>d=="P"?"PLACE IN BUILD":d?"CRAFT · ROUND "+d:"GATHER";
 const stk=(n,id)=>{const t=stackTxt(n,id);return t?"▤ "+t:""};
 // "Extras you'll end up with": what is left over after every craft (crafts x amount made - amount needed)
@@ -3823,8 +4040,8 @@ function plan(){
   const dn=a=>a.filter(n=>S.done[n.id]).length;
   const extras=crafts.filter(n=>n.left>0).length;
   const tools=[...new Set(N.filter(n=>n.id!="__fuel"&&I[n.id].rec.length&&!S.base[n.id]&&["i","h"].includes(recT(selRec(n.id),n.id))).map(n=>recTool(selRec(n.id))))].filter(Boolean);
-  const slots=raws.reduce((t,n)=>t+Math.ceil(n.need/stackOf(n.id)),0);
-  $("stats").innerHTML=`<span><b>${raws.length}</b> base materials</span><span><b>${crafts.length}</b> crafting steps</span><span><b>${dn(raws)}/${raws.length}</b> gathered</span><span><b>${dn(crafts)}/${crafts.length}</b> crafted</span>${extras?`<span><b>${extras}</b> with leftovers</span>`:""}${tools.length?`<span>Tools needed: <b>${tools.map(x=>toolIco(x)+" "+x).join(", ")}</b></span>`:""}<span>Gather storage: <b>${slots}</b> slots. Fits in either <b>${Math.ceil(slots/CHEST)}</b> chest${Math.ceil(slots/CHEST)>1?"s":""} (27 slots each) or <b>${Math.ceil(slots/DOUBLE)}</b> double chest${Math.ceil(slots/DOUBLE)>1?"s":""} (54 each). A shulker box holds 27 too.</span>`;
+  const slots=raws.reduce((t,n)=>t+slotsOf(n.need,n.id),0),mobs=raws.filter(n=>isMob(n.id)).length;
+  $("stats").innerHTML=`<span><b>${raws.length-mobs}</b> base materials</span>${mobs?`<span><b>${mobs}</b> mob${mobs>1?"s":""} to get</span>`:""}<span><b>${crafts.length}</b> crafting steps</span><span><b>${dn(raws)}/${raws.length}</b> gathered</span><span><b>${dn(crafts)}/${crafts.length}</b> crafted</span>${extras?`<span><b>${extras}</b> with leftovers</span>`:""}${tools.length?`<span>Tools needed: <b>${tools.map(x=>toolIco(x)+" "+x).join(", ")}</b></span>`:""}<span>Gather storage: <b>${slots}</b> slots. Fits in either <b>${Math.ceil(slots/CHEST)}</b> chest${Math.ceil(slots/CHEST)>1?"s":""} (27 slots each) or <b>${Math.ceil(slots/DOUBLE)}</b> double chest${Math.ceil(slots/DOUBLE)>1?"s":""} (54 each). A shulker box holds 27 too.</span>`;
   drawExtras(crafts);
   document.querySelectorAll("#units [data-u]").forEach(b=>b.setAttribute("aria-selected",b.dataset.u==S.unit));
   $("vFlow").setAttribute("aria-selected",S.view=="flow");$("vFlow").innerHTML=`<span>${S.steps?"Step-by-Step":"Flow"}</span><span class="mini" data-on="${S.steps?1:0}" aria-hidden="true"><i></i></span>`;$("vFlow").title=S.view=="flow"?"Click to switch between Flow (0) and Step-by-Step (1)":"Open Flow / Step-by-Step";$("vList").setAttribute("aria-selected",S.view=="list");$("vHave").setAttribute("aria-selected",S.view=="have");
@@ -3857,7 +4074,7 @@ function plan(){
     const gather=N.filter(n=>isRaw(n.id)&&n.id!="__fuel"&&n.need>0&&!isDirect(n)).sort((a,b)=>b.need-a.need);
     const place=N.filter(n=>isDirect(n)&&n.need>0).sort((a,b)=>b.need-a.need);
     const dm=n=>pHit(n.id)?"":" dim";
-    const gcard=n=>`<div class="sc raw${S.done[n.id]?" done":""}${dm(n)}">${chk(n)}${icon(I[n.id])}<div class="sn"><b>${I[n.id].name}</b><small>${subTxt(n.need,n.id)||"&nbsp;"}</small></div><span class="pill">${qty(n.need,n.id)}</span></div>`;
+    const gcard=n=>`<div class="sc raw${isMob(n.id)?" mob":""}${S.done[n.id]?" done":""}${dm(n)}">${chk(n)}${icon(I[n.id])}<div class="sn"><b>${I[n.id].name}</b><small>${subTxt(n.need,n.id)||"&nbsp;"}</small></div><span class="pill">${qty(n.need,n.id)}</span></div>`;
     const row=(n,html,tk,rt)=>{const x=[n.build>0?`<span class="g">● ${n.build} for the build</span>`:"",n.left>0?`<span class="o">● +${n.left} leftover</span>`:""].join("");
       return `<div class="sc st${tk?" t-"+tk:""}${S.done[n.id]?" done":""}${dm(n)}"${hasPic(n.id)?` data-show="${n.id}"`:""}>${chk(n)}${rt?`<div class="tb">${rt.name=="Time"?CLOCK:typeIcon(rt.t,rt.tool)} ${rt.name}</div>`:""}<div class="sb"><div class="sl">${html}</div></div>${x?`<div class="sx">${x}</div>`:""}${hasPic(n.id)?`<button class="lnk srb" type="button" aria-expanded="${!!RO[n.id]}">${RO[n.id]?"Hide recipe ▴":"Show recipe ▾"}</button>${RO[n.id]?`<div class="srec">${recVis(selRec(n.id),n.id)}</div>`:""}`:""}</div>`};
     const fu=PL.nodes.__fuel,max2=Math.max(0,...N.map(n=>n.d));const secs=[];
@@ -3870,7 +4087,10 @@ function plan(){
         if(t=="f")h=w("Use a furnace to smelt")+I2+w("into")+o+w("using")+chip(n.crafts,null,"Fuel");
         else if(t=="s")h=w("Use a stonecutter to cut")+I2+w("into")+o;
         else if(t=="b")h=w("Brew")+I2+w("into")+o;
+        else if(t=="m")h=w("Use a smithing table to upgrade")+I2+w("into")+o;
         else if(t=="i"&&/^Strip/i.test(r.label))h=w("Right click on")+I2+w("with an")+toolIco(tool||"Axe")+w(esc(tool||"Axe")+" to strip it into")+o;
+        else if(t=="i"&&tool=="Bucket"&&BUCKET_FROM[n.id]){const f=BUCKET_FROM[n.id];h=w("Right click into")+`<span class="ci${f.mob?" mob":""}">${icon(f)} <span class="cn">${esc(f.name)}</span></span>`+w(n.ins.reduce((t,x)=>t+x[1],0)==1?"while holding a":"while holding")+I2+w("to turn into")+o}
+        else if(t=="i"&&tool=="Bucket")h=w("Right click while holding a bucket to turn")+I2+w("into")+o;
         else if(t=="i"&&tool=="Water")h=w("Put")+I2+w("in")+toolIco(tool)+w("water to get")+o;
         else if(t=="i"&&tool)h=w((tool=="Shears"?"Left click on":"Right click on"))+I2+w("with "+(/^[AEIOU]/i.test(tool)?"an":"a"))+toolIco(tool)+w(esc(tool)+" to get")+o;
         else if(isWait(r,n.id))h=w("Wait")+I2+w("to turn into")+o;
@@ -3888,7 +4108,7 @@ function plan(){
   const ch=hlSet();
   const card=n=>{
     const it=I[n.id],raw=isRaw(n.id),later=n.total-n.build,rt=raw?null:recT(it.rec[si(n.id)],n.id);
-    return `<div class="card ${raw?"raw":"cr t-"+TYPES[rt].k} ${n.need==0?"got":""} ${S.done[n.id]?"done":""} ${ch&&!ch.has(n.id)?"dim":""} ${S.focus==n.id?"on":""}" data-id="${n.id}"><button class="eye${S.only==n.id?" act":""}" type="button" data-eye="${n.id}" aria-pressed="${S.only==n.id}" title="${S.only==n.id?"Show everything again":"Focus mode: show only this chain"}" aria-label="Focus mode"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1.5 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>${S.only==n.id?'<path d="M3 3l18 18" stroke="currentColor" stroke-width="2.400"/>':''}</svg></button>
+    return `<div class="card ${raw?"raw":"cr t-"+TYPES[rt].k}${isMob(n.id)?" mob":""} ${n.need==0?"got":""} ${S.done[n.id]?"done":""} ${ch&&!ch.has(n.id)?"dim":""} ${S.focus==n.id?"on":""}" data-id="${n.id}"><button class="eye${S.only==n.id?" act":""}" type="button" data-eye="${n.id}" aria-pressed="${S.only==n.id}" title="${S.only==n.id?"Show everything again":"Focus mode: show only this chain"}" aria-label="Focus mode"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1.5 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>${S.only==n.id?'<path d="M3 3l18 18" stroke="currentColor" stroke-width="2.400"/>':''}</svg></button>
 ${raw?"":`<div class="tb">${isWait(it.rec[si(n.id)],n.id)?CLOCK:typeIcon(rt,recTool(it.rec[si(n.id)]))} ${typeName(it.rec[si(n.id)],n.id)}</div>`}
 <div class="ch${S.unit=="single"?"":" long"}"><input type="checkbox" data-chk="${n.id}" ${S.done[n.id]?"checked":""} aria-label="Done">${raw||!hasPic(n.id)?`${icon(it)}<b>${n.id=="__fuel"?`Fuel: ${icon(I[S.fuel],"ico fmini")} ${I[S.fuel].name}`:it.name}</b>`:`<button class="shr" type="button" data-show="${n.id}" title="Show recipe">${icon(it)}<b>${it.name}</b></button>`}<span class="pill">${qty(n.need,n.id)}</span></div>
 <small>${[subTxt(n.need,n.id),raw?"":`${n.crafts} craft${n.crafts>1?"s":""}`].filter(Boolean).join(" · ")||"&nbsp;"}</small>
@@ -3934,14 +4154,14 @@ $("flow").addEventListener("click",e=>{
     if(cl)S.rcol[k]=1;else delete S.rcol[k];try{localStorage.setItem("bb_rcol_v1",JSON.stringify(S.rcol))}catch(e){}
     col.classList.toggle("closed",cl);fc.setAttribute("aria-expanded",!cl);
     const t0=performance.now(),tick=()=>{arrows();if(performance.now()-t0<400)requestAnimationFrame(tick)};requestAnimationFrame(tick);return}
-  const ey=t.closest("[data-eye]");if(ey){const id=ey.dataset.eye;S.only=S.only==id?null:id;S.focus=null;S.anim=true;HV=null;plan();return}
+  const ey=t.closest("[data-eye]");if(ey){const id=ey.dataset.eye;S.only=S.only==id?null:id;S.focus=null;S.anim=true;HV=null;plan();if(S.only)openChain(S.only);return}
   const rs=t.closest("[data-rs]");if(rs){openDlg(rs.dataset.rs);return}
   const dr=t.closest("[data-defrec]");if(dr){resetRecipe(dr.dataset.defrec);S.openSel=null;refresh();return}
   const pk=t.closest("[data-pick]");if(pk){const [pid,pi]=pk.dataset.pick.split("|");S.sel[pid]=+pi;S.man[pid]=true;S.openSel=null;refresh();return}
   const b=t.closest("[data-base]");if(b){S.base[b.dataset.base]=true;plan();return}
   const u=t.closest("[data-unbase]");if(u){delete S.base[u.dataset.unbase];plan();return}
   const sh=t.closest("[data-show]");if(sh){const id=sh.dataset.show;if(S.steps){if(RO[id])delete RO[id];else RO[id]=1;plan()}else showRecipe(id);return}
-  const c=t.closest(".card");if(c){S.focus=S.focus==c.dataset.id?null:c.dataset.id;HV=S.focus?null:c.dataset.id;fbar();applyHL()}
+  const c=t.closest(".card");if(c){S.focus=S.focus==c.dataset.id?null:c.dataset.id;HV=S.focus?null:c.dataset.id;fbar();applyHL();if(S.focus&&!t.closest("input"))openChain(S.focus)}
 });
 $("flow").addEventListener("change",e=>{
   const t=e.target;
@@ -3958,6 +4178,19 @@ $("resetP").onclick=()=>{S.done={};S.base={};S.focus=null;S.only=null;plan()};
 loadC().forEach(regC);
 const SK="bb_state_v1";
 function saveS(){try{localStorage.setItem(SK,JSON.stringify({list:S.list,sel:S.sel,base:S.base,done:S.done,fuel:S.ufuel,fm:S.fuelMan,unit:S.unit,have:S.have,man:S.man,auto:S.auto,rv:RV}))}catch(e){}}
+// Recipe-book layout: a vertical line of ingredients (swords, shovels, arrow, torches, chains, ...) sits in the MIDDLE column, and Cookie / Cut Copper Slab / Snow (3 in a row) sit in the MIDDLE row.
+(function(){
+  const MIDROW=new Set(["cookie","cut_copper_slab","snow"]);
+  Object.keys(I).forEach(id=>(I[id].rec||[]).forEach(r=>{
+    let t,g;try{t=recT(r,id);if(t!=="c3")return;g=toWork(r,id).g}catch(e){return}
+    if(!g||g.length!==9)return;
+    const occ=[];g.forEach((x,k)=>{if(x)occ.push(k)});if(!occ.length)return;
+    const cols=new Set(occ.map(k=>k%3)),rows=new Set(occ.map(k=>Math.floor(k/3)));
+    let sh=0;
+    if(cols.size===1&&cols.has(0)&&rows.size>=2)sh=1;
+    else if(MIDROW.has(id)&&rows.size===1&&rows.has(0)&&cols.size===3)sh=3;
+    if(!sh)return;
+    const n=Array(9).fill(null);occ.forEach(k=>{n[k+sh]=g[k]});r.g=n}))})();
 (function loadS(){try{const o=JSON.parse(localStorage.getItem(SK)||"{}");
   for(const k of ["list","sel","base","done"]){const src=o[k]||{};for(const id in src){if(!I[id])continue;
     if(k=="list"){const n=Math.floor(+src[id]);if(n>0)S.list[id]=n}
@@ -3983,14 +4216,15 @@ $("list").onchange=e=>{const i=e.target.closest("[data-set]");if(!i)return;const
 try{const o=JSON.parse(localStorage.getItem(SK)||"{}");for(const id in o.have||{}){const n=Math.floor(+o.have[id]);if(I[id]&&n>0)S.have[id]=n}S.auto=!!o.auto;for(const id in o.man||{})if(I[id]&&o.man[id])S.man[id]=true}catch(e){}
 $("vHave").onclick=()=>{S.view="have";plan()};
 const needT=n=>{const t=S.unit=="single"?stackTxt(n.total,n.id):"";return qty(n.total,n.id)+(t?(t.includes("(")?" · "+t:" ("+t+")"):"")};
-const haveT=id=>S.have[id]&&stackTxt(S.have[id],id)?" · you have "+stackTxt(S.have[id],id):"";
+const haveT=id=>{const h=S.have[id]||0;if(!h)return"0";const t=stackTxt(h,id);return t||String(h)};
 function drawHave(){
   const p=$("havePanel"),N=Object.values(PL.nodes).filter(n=>n.id!="__fuel").sort((a,b)=>I[a.id].name.localeCompare(I[b.id].name)),key=N.map(n=>n.id).join();
   if(p.dataset.k==key){N.forEach(n=>{const e=p.querySelector(`[data-need="${n.id}"]`);if(e)e.textContent=needT(n);const h=p.querySelector(`[data-hst="${n.id}"]`);if(h)h.textContent=haveT(n.id)});return}
   p.dataset.k=key;
-  p.innerHTML=`${S.invOn?"":'<p class="hint"><b>Your inventory is switched off</b>, so nothing here is subtracted. Turn it on with the switch in the Your Inventory tab.</p>'}<p class="hint">Enter what you already own (chests or inventory). The plan subtracts it, and anything you have of a crafted item removes the work needed to make it. To manage everything you own, or to paste a list or upload a screenshot, open <a href="inventory.html">Your Inventory</a>.</p><div class="hl">`+
-    N.map(n=>`<div class="row">${icon(I[n.id])}<div class="t">${I[n.id].name}<small>Needs <span data-need="${n.id}">${needT(n)}</span><span data-hst="${n.id}">${haveT(n.id)}</span></small></div><input class="qn" type="number" min="0" value="${S.have[n.id]||0}" data-have="${n.id}" aria-label="Already have ${I[n.id].name}"></div>`).join("")+
-    `</div><button class="btn" data-clrhave="1" type="button">Clear what I have</button>`;
+  p.innerHTML=`${S.invOn?"":'<p class="hint"><b>Your inventory is switched off</b>, so nothing here is subtracted. Turn it on with the switch in the Your Inventory tab.</p>'}<p class="hint">Enter what you already own (chests or inventory). The plan subtracts it, and anything you have of a crafted item removes the work needed to make it. To manage everything you own, or to paste a list or upload a screenshot, open <a href="inventory.html">Your Inventory</a>.</p>`+
+    (()=>{const row=n=>`<div class="row">${icon(I[n.id])}<div class="t">${I[n.id].name}<small class="nh"><span class="nl">Needs <span data-need="${n.id}">${needT(n)}</span></span><span class="hv">Have <span data-hst="${n.id}">${haveT(n.id)}</span></span></small></div><input class="qn" type="number" min="0" value="${S.have[n.id]||0}" data-have="${n.id}" aria-label="Already have ${I[n.id].name}"></div>`,sec=(t,a)=>a.length?`<h3 class="inh hsec">${t} <span>${a.length}</span></h3><div class="hl">${a.map(row).join("")}</div>`:"";
+      return sec("Raw resources &amp; build-in-place items",N.filter(n=>isRaw(n.id)))+sec("Ingredients (crafted, smelted, etc.)",N.filter(n=>!isRaw(n.id)))})()+
+    `<button class="btn" data-clrhave="1" type="button">Clear what I have</button>`;
 }
 $("havePanel").onchange=e=>{const t=e.target;if(!t.dataset.have)return;const v=Math.max(0,Math.floor(+t.value)||0);if(v)S.have[t.dataset.have]=v;else delete S.have[t.dataset.have];t.value=v;const h=t.closest(".row").querySelector("[data-hst]");if(h)h.textContent=haveT(t.dataset.have);plan()};
 $("havePanel").onclick=e=>{if(e.target.dataset.clrhave){S.have={};$("havePanel").dataset.k="";plan()}};
@@ -4109,18 +4343,26 @@ $("demo").onclick=()=>{
   refresh();location.href="plan.html"};
 
 // ---- Minecraft-style hover tooltip (item name) ----
+// Used on item tiles AND on the items drawn inside recipe pictures (crafting grid, furnace, brewing...), so the
+// plain browser tooltip never shows. Edit-mode slots (.ed) keep their normal title because it holds instructions.
 (function(){
-  const tip=document.createElement("div");tip.id="mctip";tip.hidden=true;document.body.appendChild(tip);
+  const tip=document.createElement("div");tip.id="mctip";tip.hidden=true;
+  if(tip.showPopover)tip.setAttribute("popover","manual"); // top layer: stays visible above open dialogs
+  document.body.appendChild(tip);
+  const SEL=".slot[data-id],.gs:not(.ed),.rvi:not(.ed),.xchip";
   let cur=null;
+  const show=()=>{tip.hidden=false;if(tip.showPopover&&!tip.matches(":popover-open")){try{tip.showPopover()}catch(_){}}};
+  const hide=()=>{cur=null;tip.hidden=true;if(tip.hidePopover&&tip.matches(":popover-open")){try{tip.hidePopover()}catch(_){}}};
   const place=e=>{const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY-h-6;
     if(x+w>innerWidth-4)x=Math.max(4,e.clientX-w-10);if(y<4)y=e.clientY+22;tip.style.left=x+"px";tip.style.top=y+"px"};
-  document.addEventListener("mouseover",e=>{const s=e.target.closest&&e.target.closest(".slot[data-id]");
-    if(!s){if(cur){cur=null;tip.hidden=true}return}
+  document.addEventListener("mouseover",e=>{const s=e.target.closest&&e.target.closest(SEL);
+    if(!s){if(cur)hide();return}
     if(s.hasAttribute("title")){s.dataset.n=s.getAttribute("title");s.removeAttribute("title")}
-    const n=s.dataset.n||s.getAttribute("aria-label");if(!n)return;cur=s;tip.textContent=n;tip.hidden=false;place(e)});
+    const n=s.dataset.n||s.getAttribute("aria-label");if(!n){if(cur)hide();return}
+    cur=s;tip.textContent=n;show();place(e)});
   document.addEventListener("mousemove",e=>{if(cur)place(e)});
-  document.addEventListener("mouseleave",()=>{cur=null;tip.hidden=true});
-  document.addEventListener("pointerdown",()=>{tip.hidden=true;cur=null},true);
+  document.addEventListener("mouseleave",hide);
+  document.addEventListener("pointerdown",hide,true);
 })();
 
 // coming back with the Back button: reload so the page shows what the other page saved
@@ -4132,7 +4374,7 @@ addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
   let found=[],miss=[],idx=null;
   const norm=s=>s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
   const sing=w=>w.replace(/ies$/,"y").replace(/(ch|sh|x|s)es$/,"$1").replace(/s$/,"");
-  function index(){idx={};Object.keys(I).forEach(id=>{if(id.startsWith("__"))return;const it=I[id];[it.name,id].forEach(k=>{const n=norm(k);if(!idx[n])idx[n]=id;const s=n.split(" ").map((w,i,a)=>i==a.length-1?sing(w):w).join(" ");if(!idx[s])idx[s]=id})})}
+  function index(){idx={};Object.keys(I).sort((a,b)=>isMob(a)-isMob(b)).forEach(id=>{if(id.startsWith("__"))return;const it=I[id];[it.name,id].forEach(k=>{const n=norm(k);if(!idx[n])idx[n]=id;const s=n.split(" ").map((w,i,a)=>i==a.length-1?sing(w):w).join(" ");if(!idx[s])idx[s]=id})})}
   function find(name){if(!idx)index();let n=norm(name);if(!n)return null;
     if(idx[n])return idx[n];const w=n.split(" ");w[w.length-1]=sing(w[w.length-1]);n=w.join(" ");
     return idx[n]||idx[n.replace(/^(a|an|the|of) /,"")]||null}
@@ -4239,4 +4481,44 @@ addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
   const end=()=>{if(!d)return;d=null;fw.classList.remove("panning");de.style.scrollBehavior="";fw.style.scrollBehavior="";setTimeout(()=>{moved=false},0)};
   addEventListener("pointerup",end);addEventListener("pointercancel",end);
   fw.addEventListener("click",e=>{if(moved){e.stopPropagation();e.preventDefault()}},true);
+})();
+
+// Scroll marks instead of scrollbars (item board only): the item grid and the Build list hide their scrollbar and get an up mark
+// (top, centered) and a down mark (bottom, centered). Click = one page step, hold = keeps scrolling. They show only when there is more to scroll.
+(function(){
+  if(document.body.dataset.page!=="board")return;
+  function setup(sc,key){
+    if(!sc||sc.dataset.sb)return;sc.dataset.sb="1";
+    const w=document.createElement("div");w.className="sbw sbw-"+key;
+    sc.parentNode.insertBefore(w,sc);w.appendChild(sc);
+    const mkb=(cls,txt,label)=>{const b=document.createElement("button");b.type="button";b.className="sbtn "+cls;b.textContent=txt;b.setAttribute("aria-label",label);return b};
+    const up=mkb("up","▲","Scroll up"),dn=mkb("dn","▼","Scroll down");w.append(up,dn);
+    // "can" compares the content with the whole wrapper (not the scroller), so showing the marks never flips it back
+    const upd=()=>{const can=sc.scrollHeight>w.clientHeight+2;w.classList.toggle("can",can);up.disabled=!can||sc.scrollTop<=2;dn.disabled=!can||sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2};
+    let raf=0;const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;upd()})};
+    sc.addEventListener("scroll",sched,{passive:true});addEventListener("resize",sched);
+    if(window.ResizeObserver){const ro=new ResizeObserver(sched);ro.observe(sc);ro.observe(w)}
+    new MutationObserver(sched).observe(sc,{childList:true,subtree:true});
+    const hold=(b,dir)=>{let t=0,run=0;
+      const step=()=>sc.scrollBy({top:dir*Math.max(60,sc.clientHeight*.8),behavior:"smooth"});
+      const stop=()=>{clearTimeout(t);cancelAnimationFrame(run);t=run=0};
+      const go=()=>{sc.scrollTop+=dir*14;run=requestAnimationFrame(go)};
+      b.addEventListener("pointerdown",e=>{if(b.disabled)return;e.preventDefault();step();t=setTimeout(()=>{sc.scrollTo({top:sc.scrollTop});go()},350)});
+      b.addEventListener("click",e=>{if(e.detail===0&&!b.disabled)step()});
+      ["pointerup","pointerleave","pointercancel","blur"].forEach(ev=>b.addEventListener(ev,stop))};
+    hold(up,-1);hold(dn,1);sched();setTimeout(sched,300);
+  }
+  setup(document.getElementById("list"),"list");
+  setup(document.getElementById("gw"),"gw");
+})();
+
+// Item board: the Build list sits at the same level as the item grid (same top and bottom edge).
+(function(){
+  if(document.body.dataset.page!=="board")return;
+  const gw=document.getElementById("gw"),main=document.querySelector("main");if(!gw||!main)return;
+  const root=document.documentElement.style;
+  const m=()=>{const a=main.getBoundingClientRect(),g=gw.getBoundingClientRect();
+    root.setProperty("--gtop",Math.max(0,Math.round(g.top-a.top))+"px");root.setProperty("--gbot",Math.max(0,Math.round(a.bottom-g.bottom))+"px")};
+  addEventListener("resize",m);if(window.ResizeObserver){const ro=new ResizeObserver(m);ro.observe(main);ro.observe(gw);[".toolbar","#delBar","main>.hint"].forEach(q=>{const e=document.querySelector(q);e&&ro.observe(e)})}
+  m();setTimeout(m,300);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(m);
 })();

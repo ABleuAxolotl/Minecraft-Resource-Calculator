@@ -214,7 +214,7 @@ footer{padding:18px 20px 28px;color:var(--mute);font-size:13px;text-align:center
 .faq details{border-top:2px solid var(--slot);padding:8px 0}
 .faq summary{cursor:pointer;font-weight:600}
 .faq p{margin:6px 0 2px;color:var(--mute)}
-#mctip{position:fixed;z-index:99999;pointer-events:none;padding:4px 7px 5px;font:400 15px/1.2 "Monocraft",system-ui,sans-serif;color:#fff;background:#100010f0;white-space:nowrap;box-shadow:0 0 0 2px #100010,inset 0 0 0 2px #2a0a5e,0 0 0 3px #00000000;border:0;text-shadow:2px 2px 0 #3f3f3f}
+#mctip{position:fixed;inset:auto;margin:0;overflow:visible;z-index:99999;pointer-events:none;padding:4px 7px 5px;font:400 15px/1.2 "Monocraft",system-ui,sans-serif;color:#fff;background:#100010f0;white-space:nowrap;box-shadow:0 0 0 2px #100010,inset 0 0 0 2px #2a0a5e,0 0 0 3px #00000000;border:0;text-shadow:2px 2px 0 #3f3f3f}
 #mctip[hidden]{display:none!important}
 
 /* Minecraft text treatment: crisp pixel rendering, white text with the game's grey drop shadow */
@@ -227,6 +227,7 @@ h1{text-shadow:2px 2px 0 var(--hi);letter-spacing:1px}
 .slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 
 .t-b{--tc:#d4509b}
+.t-m{--tc:#8a63d2}
 .fuelsel .fi .ico{width:28px;height:28px;display:block;image-rendering:pixelated}
 .fuelsel select{display:none}
 .fpick{position:relative}
@@ -413,6 +414,7 @@ dialog.wide.xl{width:min(1360px,calc(100vw - 24px))}
 .gui-furnace{background-image:url(../textures/gui/furnace.png)}
 .gui-stonecutter{background-image:url(../textures/gui/stonecutter.png)}
 .gui-brewing{background-image:url(../textures/gui/brewing.png)}
+.gui-smithing{background-image:url(../textures/gui/smithing.png)}
 
 /* bigger recipe window and Add a block/item window (v9) */
 #dlg,#nd{width:min(700px,calc(100vw - 24px))}
@@ -685,3 +687,18 @@ dialog.rshow{width:min(600px,calc(100vw - 24px))}
 .rshow .guiw,.sc.st .srec .guiw{--g:2.5;display:flex;justify-content:center}
 .sc.st .srec .guiw{justify-content:flex-start}
 @media (max-width:760px){.rshow .guiw,.sc.st .srec .guiw{--g:1.6}}
+
+/* search suggestions (js/suggest.js) */
+.sgwrap{position:relative;min-width:0}.sgwrap>.search{width:100%}
+.r2 .sgwrap{flex:1}
+@media(max-width:760px){.r2 .sgwrap{flex-basis:100%}}
+.sg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;max-height:min(360px,50vh);overflow-y:auto;overscroll-behavior:contain;padding:4px;text-align:left;background:var(--modal);color:var(--ink);box-shadow:0 0 0 2px var(--lo),0 8px 16px rgba(0,0,0,.45)}
+.sg[hidden]{display:none}
+.sgi{display:flex;align-items:center;gap:10px;padding:7px 8px;cursor:pointer}
+.sgi:hover,.sgi[aria-selected=true]{background:var(--slot)}
+.sgi .ico{width:24px;height:24px;flex:none}
+.sgn{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:400}.sgn b{font-weight:700}
+.sgi small{opacity:.75;white-space:nowrap}
+.sgi .pill{font-size:12px;max-width:55%}
+.sgnone{margin:0;padding:8px}
+@media(max-width:600px){.sgi small{display:none}}

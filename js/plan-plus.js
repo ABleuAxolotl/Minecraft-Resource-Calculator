@@ -9,7 +9,7 @@ const KH="bb_hidedone_v1",KP="bb_plans_v1";
 let hideDone=false;try{hideDone=localStorage.getItem(KH)==="1"}catch(e){}
 
 /* ---------- where does a raw material come from? (guessed from the item id) ---------- */
-const GROUPS=["Wood","Mining & digging","Farming & plants","Mob drops","Ocean","Nether","End","Other"];
+const GROUPS=["Wood","Mining & digging","Farming & plants","Mobs","Mob drops","Ocean","Nether","End","Other"];
 const MOB=/^(string|bone|gunpowder|spider_eye|ender_pearl|rotten_flesh|feather|leather|slime_ball|ink_sac|glow_ink_sac|phantom_membrane|rabbit_hide|rabbit_foot|egg|scute|turtle_scute|armadillo_scute|breeze_rod|beef|porkchop|chicken|mutton|rabbit)$/;
 const NETHER=/nether|quartz|blaze|glowstone|soul_|basalt|blackstone|crimson|warped|ancient_debris|magma|shroomlight|ghast|wither|piglin|gilded|weeping|twisting/;
 const END=/end_stone|purpur|chorus|shulker|elytra|dragon|ender_|end_rod|end_crystal/;
@@ -18,13 +18,14 @@ const WOOD=/(^|_)(log|wood|stem|hyphae|planks)$|^stripped_/;
 const FARM=/wheat|sugar_cane|bamboo|pumpkin|melon|carrot|potato|beetroot|cocoa|kelp|honey|hay_|cactus|apple|berries|wool|seeds|mushroom|vine|moss|flower|dandelion|poppy|tulip|orchid|allium|azure|oxeye|cornflower|lily|rose|peony|lilac|sunflower|grass|fern|leaves|sapling|bone_meal|bee|snowball/;
 const MINE=/stone|cobble|deepslate|ore|iron|gold|coal|diamond|redstone|lapis|emerald|copper|amethyst|sand|gravel|clay|dirt|tuff|granite|diorite|andesite|calcite|obsidian|flint|glass|brick|terracotta|ice|snow|mud|dripstone|raw_/;
 function srcOf(id){
+  if(isMob(id))return"Mobs";
   if(MOB.test(id))return"Mob drops";if(NETHER.test(id))return"Nether";if(END.test(id))return"End";
   if(OCEAN.test(id))return"Ocean";if(WOOD.test(id))return"Wood";if(FARM.test(id))return"Farming & plants";
   if(MINE.test(id))return"Mining & digging";return"Other"}
 const rawNodes=()=>Object.values(PL.nodes).filter(n=>isRaw(n.id)&&(n.id==="__fuel"?n.need>0||n.have>0:true));
 function grouped(list){const m={};list.forEach(n=>{(m[srcOf(rid(n))]=m[srcOf(rid(n))]||[]).push(n)});
   return GROUPS.filter(g=>m[g]).map(g=>[g,m[g].sort((a,b)=>b.need-a.need)])}
-function unitsTxt(q,id){const z=stackOf(id),st=stackTxt(q,id),ch=q/z/DOUBLE;
+function unitsTxt(q,id){const z=stackOf(id),st=stackTxt(q,id),ch=isMob(id)?0:q/z/DOUBLE;
   return [st,ch>=0.25?"≈ "+(Math.round(ch*100)/100)+" double chest"+(ch>1.005?"s":""):""].filter(Boolean).join(" · ")}
 const mins=s=>s<60?Math.round(s)+" s":s<3600?Math.round(s/60)+" min":(Math.round(s/360)/10)+" h";
 
@@ -32,6 +33,7 @@ const mins=s=>s<60?Math.round(s)+" s":s<3600?Math.round(s/60)+" min":(Math.round
 const helpTxt=[$("planHint").textContent,(document.querySelector(".recbar .hint")||{}).textContent].filter(Boolean).join(" ");
 $("planQ").insertAdjacentHTML("beforebegin",'<div class="r2" id="r2"></div>');
 $("r2").appendChild($("planQ"));
+$("r2").insertAdjacentHTML("beforeend",'<button class="btn" id="ppSearch" type="button" aria-label="Search (same as Enter)" title="Search (same as Enter)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M5 1h4v1h2v1h1v2h1v4h-1v2h-1v1H9v1H5v-1H3v-1H2V9H1V5h1V3h1V2h2zM4 4v1H3v4h1v1h1v1h4v-1h1V9h1V5h-1V4h-1V3H5v1z"/><path fill="currentColor" d="M11 11h2v1h1v1h1v2h-2v-1h-1v-1h-1z"/></svg></button>');
 $("r2").insertAdjacentHTML("beforeend",'<button class="btn" id="ppInfo" type="button" aria-label="Show help" title="'+esc(helpTxt)+'">ⓘ</button>'+
  '<div class="ppmore"><button class="btn" id="ppMore" type="button" aria-haspopup="menu" aria-expanded="false">⋯ More</button><div class="ppmenu" id="ppMenu" role="menu" hidden>'+
  '<button class="mi" id="ppSave" type="button">Save plan</button><button class="mi" id="ppDel" type="button">Delete plan</button><button class="mi" id="ppShare" type="button">Share link</button>'+
@@ -61,15 +63,49 @@ $("plan").insertAdjacentHTML("afterbegin",'<div class="phead" id="phead"></div>'
 const phead=$("phead");[document.querySelector("#plan .ph"),$("r2"),$("planHint"),document.querySelector(".recbar"),$("strip"),$("sumRow"),$("sumDet")].forEach(x=>x&&phead.appendChild(x));
 const setPhh=()=>document.documentElement.style.setProperty("--phh",getComputedStyle(phead).position==="sticky"?phead.offsetHeight+"px":"0px");
 if(window.ResizeObserver)new ResizeObserver(setPhh).observe(phead);addEventListener("resize",setPhh);setPhh();
+/* ---------- Compact cards + Full screen (Flow area) ---------- */
+$("ppInfo").insertAdjacentHTML("beforebegin",'<button class="btn" id="ppCompact" type="button" aria-pressed="false" title="Smaller cards so more fit on screen">Compact</button><button class="btn" id="ppFull" type="button" aria-pressed="false" title="Use the whole window for the plan (Esc to leave)">⛶ Full screen</button>');
+const KC="bb_compact_v1",planEl=$("plan"),relayout=()=>setTimeout(()=>{setPhh();dispatchEvent(new Event("resize"))},80);
+function setCompact(on,save){planEl.classList.toggle("compact",on);const b=$("ppCompact");b.setAttribute("aria-pressed",on);b.textContent=on?"Roomy cards":"Compact";
+  if(save)try{localStorage.setItem(KC,on?"1":"0")}catch(e){}relayout()}
+let wasCompact=false;try{wasCompact=localStorage.getItem(KC)==="1"}catch(e){}
+$("ppCompact").onclick=()=>setCompact(!planEl.classList.contains("compact"),true);
+if(wasCompact)setCompact(true,false);
+function setFS(on){planEl.classList.toggle("fs",on);document.body.classList.toggle("fsmode",on);const b=$("ppFull");b.setAttribute("aria-pressed",on);b.textContent=on?"✕ Exit full screen":"⛶ Full screen";
+  if(on&&planEl.requestFullscreen&&!document.fullscreenElement)planEl.requestFullscreen().catch(()=>{});
+  if(!on&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});relayout()}
+$("ppFull").onclick=()=>setFS(!planEl.classList.contains("fs"));
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&planEl.classList.contains("fs"))setFS(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&planEl.classList.contains("fs")&&!document.fullscreenElement&&!document.querySelector("dialog[open]"))setFS(false)});
 /* Enter in the search box jumps to the first match */
 function jumpFirst(){
   if(!S.pq.trim())return;let el=null;
   if(S.view==="have")el=[...$("havePanel").querySelectorAll(".row")].find(r=>r.style.display!=="none");
   else if(S.view==="list")el=$("routePanel").querySelector(".rt-row")||[...$("flow").querySelectorAll("label")].find(c=>!c.classList.contains("dim")&&c.offsetParent);
-  else el=[...$("flow").querySelectorAll(".card,.sc,label")].find(c=>!c.classList.contains("dim")&&c.offsetParent);
+  else{
+    const find=()=>[...$("flow").querySelectorAll(".card,.sc,label")].find(c=>!c.classList.contains("dim")&&c.offsetParent&&!c.closest(".col.closed,.rnd.closed"));
+    el=find();
+    /* the match is inside a folded column / round: open it (and every other folded one that holds a match), then look again */
+    if(!el&&S.view==="flow"){let open=false;Object.keys(PL.nodes).forEach(id=>{if(pHit(id)&&unfold(id))open=true});if(open){plan();el=find()}}
+  }
   if(!el)return;el.scrollIntoView({block:"start",inline:"nearest",behavior:"smooth"});
   el.classList.add("ppflash");setTimeout(()=>el.classList.remove("ppflash"),1400)}
 $("planQ").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();jumpFirst()}});
+/* what js/suggest.js needs for this box: the items in the plan, and where to go when one is chosen */
+window.bbPlan={
+  items(){
+    if(S.view==="have")return[...$("havePanel").querySelectorAll("[data-have]")].map(i=>i.dataset.have).filter(id=>I[id]).map(id=>({id,name:I[id].name}));
+    return Object.values(PL.nodes).map(n=>({id:n.id,name:nm(n),d:isDirect(n)?99:n.d,
+      info:(isDirect(n)?"Place in build":n.d?"Round "+n.d:"Gather")+(S.done[n.id]?" · done":""),
+      q:n.id==="__fuel"?qty(n.total,S.fuel):qty(isRaw(n.id)?n.need:n.total,n.id)}))},
+  pick(id){
+    S.focus=null;HV=null;if(S.only&&!chain(S.only).has(id))S.only=null;
+    if(S.view==="flow")unfold(id);
+    plan();
+    if(S.view==="have")return;
+    const r=S.view==="list"&&$("routePanel").querySelector('[data-rchk="'+id+'"]');
+    if(!r)return showStep(id);
+    const t=r.closest("label");t.scrollIntoView({block:"center",behavior:"smooth"});t.classList.add("ppflash");setTimeout(()=>t.classList.remove("ppflash"),1400)}};
 
 
 /* ---------- wrap plan() and arrows() ---------- */
@@ -94,6 +130,7 @@ function post(route){
   pq.placeholder=S.view==="have"||route?"Search items…":pq.dataset.ph;
   if(S.view==="have"&&has){let shown=0;$("havePanel").querySelectorAll(".row").forEach(r=>{const i=r.querySelector("[data-have]"),ok=!i||pHit(i.dataset.have);r.style.display=ok?"":"none";if(ok)shown++});
     let m=document.getElementById("haveNone");if(!m){$("havePanel").insertAdjacentHTML("beforeend",'<p class="hint" id="haveNone" hidden>No items match your search.</p>');m=document.getElementById("haveNone")}
+    $("havePanel").querySelectorAll(".hsec").forEach(h=>{const g=h.nextElementSibling;h.style.display=g&&[...g.children].some(r=>r.style.display!=="none")?"":"none"});
     m.hidden=!!shown||!S.pq.trim();$("havePanel").appendChild(m)}
   drawPlansSel();
   if(!has){$("sumDet").hidden=true;return}
@@ -164,12 +201,12 @@ function patchHave(){
 /* Summary cards: Materials / Smelting / Leftovers (B7 smelting, B8 waste warnings) */
 function drawSummary(N){
   const raws=N.filter(n=>isRaw(n.id)),crafts=N.filter(n=>!isRaw(n.id)&&n.crafts>0),fu=PL.nodes.__fuel;
-  const slots=raws.reduce((t,n)=>t+Math.ceil(n.need/stackOf(n.id)),0),dbl=Math.ceil(slots/DOUBLE);
+  const mobs=raws.filter(n=>isMob(n.id)).length,slots=raws.reduce((t,n)=>t+slotsOf(n.need,n.id),0),dbl=Math.ceil(slots/DOUBLE);
   const ex=crafts.filter(n=>n.left>0).sort((a,b)=>b.left-a.left);
   const w=ex.map(n=>{const r=selRec(n.id),made=n.crafts*r.out;return{n,made,ratio:n.left/made}}).filter(x=>x.n.left>=2&&x.ratio>=0.5);
   const sm=fu&&fu.smelts?fu.smelts:0;
   const card=(k,t,txt,off)=>`<button type="button" class="sumc${sumOpen===k?" on":""}" data-s="${k}" aria-expanded="${sumOpen===k}"${off?" disabled":""}><b>${t}</b><span>${txt}</span><i aria-hidden="true">▾</i></button>`;
-  $("sumRow").innerHTML=card("mat","Materials",`${raws.length} base · ${crafts.length} crafts · ${dbl} double chest${dbl>1?"s":""}`)+
+  $("sumRow").innerHTML=card("mat","Materials",`${raws.length-mobs} base · ${mobs?mobs+" mob"+(mobs>1?"s":"")+" · ":""}${crafts.length} crafts · ${dbl} double chest${dbl>1?"s":""}`)+
    card("smelt","Smelting",sm?`${sm} items · ${fu.total} ${esc(I[S.fuel].name)} · ${mins(sm*10)} (1 furnace)`:"nothing to smelt",!sm)+
    card("left","Leftovers",ex.length?`${ex.length} extra${ex.length>1?"s":""}${w.length?` · ${w.length} wasteful`:""}`:"none",!ex.length);
   if(sumOpen==="smelt"&&!sm||sumOpen==="left"&&!ex.length)sumOpen=null;
@@ -183,13 +220,13 @@ $("sumRow").onclick=e=>{const b=e.target.closest("[data-s]");if(!b||b.disabled)r
 /* A1 + B5 + C11: gather route, "still to gather", all units */
 function drawRoute(){
   const q=!!S.pq.trim(),R=rawNodes().filter(n=>pHit(n.id)),need=R.filter(n=>n.need>0),got=R.filter(n=>n.need===0&&n.have>0);
-  const slots=need.reduce((t,n)=>t+Math.ceil(n.need/stackOf(rid(n))),0);
+  const slots=need.reduce((t,n)=>t+slotsOf(n.need,rid(n)),0);
   const row=n=>{const id=rid(n),d=!!S.done[n.id],own=haveQ(rid(n));
     const x=[own?`you have ${own}`:"",n.need?unitsTxt(n.need,id):""].filter(Boolean).join(" · ");
-    return `<label class="rt-row${d?" done":""}${n.need?"":" got"}"><input type="checkbox" data-rchk="${n.id}" ${d?"checked":""}>${icon(I[id])}<span class="rn">${esc(nm(n))}</span><span class="rq"><b>${n.need?qty(n.need,id):"covered"}</b></span><small>${esc(x)}</small></label>`};
+    return `<label class="rt-row${isMob(id)?" mob":""}${d?" done":""}${n.need?"":" got"}"><input type="checkbox" data-rchk="${n.id}" ${d?"checked":""}>${icon(I[id])}<span class="rn">${esc(nm(n))}</span><span class="rq"><b>${n.need?qty(n.need,id):"covered"}</b></span><small>${esc(x)}</small></label>`};
   const g=grouped(need);
   $("routePanel").innerHTML=`<p class="hint">${q?"Showing":"Still to gather:"} <b>${need.length}</b> material${need.length===1?"":"s"} · <b>${slots}</b> slots ≈ <b>${Math.ceil(slots/DOUBLE)}</b> double chest${Math.ceil(slots/DOUBLE)>1?"s":""}. ${S.invOn?"Your inventory is already subtracted.":"Your inventory is switched off."} Groups are guessed from item names; anything unrecognised is under Other.</p>`+
-   (q&&!need.length&&!got.length?'<p class="hint">No items in the gather route match "'+esc(S.pq.trim())+'".</p>':g.length?g.map(([name,a])=>`<h4 class="rt-h"><span>${name}</span><span>${a.length} item${a.length>1?"s":""} · ${a.reduce((t,n)=>t+Math.ceil(n.need/stackOf(rid(n))),0)} slots</span></h4>`+a.map(row).join("")).join(""):'<p class="hint">Nothing left to gather.</p>')+
+   (q&&!need.length&&!got.length?'<p class="hint">No items in the gather route match "'+esc(S.pq.trim())+'".</p>':g.length?g.map(([name,a])=>`<h4 class="rt-h"><span>${name}</span><span>${a.length} item${a.length>1?"s":""} · ${a.reduce((t,n)=>t+slotsOf(n.need,rid(n)),0)} slots</span></h4>`+a.map(row).join("")).join(""):'<p class="hint">Nothing left to gather.</p>')+
    (got.length?`<h4 class="rt-h"><span>Already covered by your inventory</span><span>${got.length}</span></h4>`+got.map(row).join(""):"")}
 $("routePanel").onchange=e=>{const id=e.target.dataset.rchk;if(!id)return;if(e.target.checked)S.done[id]=true;else delete S.done[id];plan()};
 
