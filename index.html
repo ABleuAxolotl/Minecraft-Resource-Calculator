@@ -7,7 +7,7 @@
 <meta name="description" content="Free Minecraft resource calculator. Pick blocks and items, see exactly which raw materials to gather and how to craft them step by step.">
 <meta name="claude:search" content="Minecraft Resource Calculator is a Minecraft resource calculator. Choose blocks and items for a build, and it totals the raw materials to gather plus a step-by-step crafting flow with leftovers. Styled like the Minecraft inventory screen. Similar to a crafting or materials list calculator.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%234f7f24%27/%3E%3Crect x=%271%27 y=%271%27 width=%2714%27 height=%2714%27 fill=%27%236b5233%27/%3E%3Crect x=%274%27 y=%274%27 width=%278%27 height=%278%27 fill=%27%23b8945f%27/%3E%3C/svg%3E">
-<meta name="theme-color" content="#4f7f24">
+<meta name="theme-color" content="#171d19">
 <meta property="og:title" content="Minecraft Resource Calculator">
 <meta property="og:description" content="Pick blocks and items, get the raw materials to gather and a step-by-step crafting plan.">
 <meta property="og:type" content="website">
@@ -15,10 +15,11 @@
 <link rel="stylesheet" href="css/redesign.css">
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/transition.css">
+<link rel="stylesheet" href="css/modern.css">
 <script src="js/transition.js"></script>
 </head>
 <body data-page="board">
-<header><div class="brand"><h1>Minecraft Resource Calculator</h1><p class="credit">This web was inspired by <a href="https://pugtools.com/" target="_blank" rel="noopener noreferrer"><b>Pugtools</b></a> and <a href="https://resourcecalculator.com/minecraft/" target="_blank" rel="noopener noreferrer"><b>AsherGlick</b></a></p></div><nav class="pnav" aria-label="Pages"><a href="index.html" aria-current="page">Item board</a><a href="plan.html">Materials plan <span id="planCount"></span></a><span class="invtab"><label class="sw" title="Use your inventory in the Materials plan"><input type="checkbox" id="ivUse" role="switch" aria-label="Use your inventory in the Materials plan"><span class="knob" aria-hidden="true"></span></label><a href="inventory.html">Your Inventory</a></span></nav><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="shotOpen" type="button">Upload a screenshot</button><button class="btn pri" id="plOpen" type="button" style="margin-left:0">Paste a list</button><button class="btn pri" id="addItem" style="margin-left:0">+ Add a block/item</button></span></header>
+<header><div class="brand"><h1>Minecraft Resource Calculator</h1></div><nav class="pnav" aria-label="Pages"><a href="index.html" aria-current="page">Item board</a><a href="plan.html">Materials plan <span id="planCount"></span></a><span class="invtab"><label class="sw" title="Use your inventory in the Materials plan"><input type="checkbox" id="ivUse" role="switch" aria-label="Use your inventory in the Materials plan"><span class="knob" aria-hidden="true"></span></label><a href="inventory.html">Your Inventory</a></span></nav><span class="hact"><button class="btn" id="shotOpen" type="button">Upload a screenshot</button><button class="btn" id="plOpen" type="button">Paste a list</button><button class="btn pri" id="addItem">+ Add a block/item</button></span></header>
 <section class="hero" id="hero" aria-label="How it works"><div class="hero-h"><h2>Plan your build in three steps</h2><button class="btn hero-x" id="heroHide" type="button" aria-label="Hide this guide">Hide guide</button></div>
 <ol class="steps"><li>Pick the blocks and items your build needs from the inventory below.</li><li>Set amounts. Minecraft Resource Calculator works out every raw material, recipe and leftover.</li><li>Open the Materials plan page. Gather the left column, then craft round by round. Tick things off as you go.</li></ol>
 <div class="row2"><button class="btn pri" id="demo" type="button" style="margin-left:0">Try an example</button><span class="hint" style="margin:0">Loads a starter house that uses every kind of step (crafting, smelting, stonecutter, brewing, tools, water, waiting) plus some inventory, then opens the Materials plan. Turn on Recommended recipes there to see what changes.</span></div></section>
@@ -115,12 +116,12 @@ try{if(localStorage.getItem(K))set(true)}catch(e){}
 x.addEventListener("click",function(){set(true)});b.addEventListener("click",function(){set(false)});})();</script>
 <section class="faq" aria-label="Frequently asked questions"><h2>Tips &amp; FAQ</h2>
 <details><summary>What does Minecraft Resource Calculator calculate?</summary><p>It breaks every item on your build list down into raw materials (logs, cobblestone, ores, plants…), counts every craft needed, and shows what is left over. It also totals smelting fuel and the chests or shulker boxes needed to carry the gather list.</p></details>
-<details><summary>Can I enter what I already own?</summary><p>Yes. Open the <b>I have</b> tab in the Materials plan and type amounts, or open the <b>Your Inventory</b> page to add items by hand, paste a list, or upload a screenshot of your in-game inventory. What you own is subtracted from the gather list.</p></details>
+<details><summary>Can I enter what I already own?</summary><p>Yes. Open the <b>Collected Resource</b> tab in the Materials plan and type amounts, or open the <b>Your Inventory</b> page to add items by hand, paste a list, or upload a screenshot of your in-game inventory. What you own is subtracted from the gather list.</p></details>
 <details><summary>An item has several recipes. Which one is used?</summary><p>The first one by default. Change it with the dropdown on the item's card in the plan, or right-click the item on the board. Wood types, stonecutter shortcuts and dye mixes are all selectable.</p></details>
 <details><summary>Why does one of my items show a letter tile?</summary><p>Every built-in item has a texture. A custom item shows a letter tile until you upload a PNG for it with + Add a block/item, and it calculates exactly the same either way.</p></details>
 <details><summary>Is my data saved?</summary><p>Your list, inventory and custom items are stored only in this browser (localStorage). Nothing is sent anywhere, and clearing site data removes it.</p></details>
 </section>
-<footer>Minecraft Resource Calculator is a fan-made tool and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB.</footer>
+<footer>Minecraft Resource Calculator is a fan-made tool and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB.<span class="credit">Inspired by <a href="https://pugtools.com/" target="_blank" rel="noopener noreferrer">Pugtools</a> and <a href="https://resourcecalculator.com/minecraft/" target="_blank" rel="noopener noreferrer">AsherGlick</a>.</span></footer>
 <script>(function(){var h=document.querySelector("header");function s(){document.documentElement.style.setProperty("--bar",h.offsetHeight+"px")}new ResizeObserver(s).observe(h);s()})();</script>
 </body>
 </html>

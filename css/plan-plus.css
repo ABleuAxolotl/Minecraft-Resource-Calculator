@@ -79,3 +79,27 @@
 body.fsmode{overflow:hidden;--hh:0px}
 #plan.fs{position:fixed;inset:0;z-index:100;max-width:none!important;margin:0!important;padding:12px 16px;overflow:auto;background:var(--bg)}
 #plan.fs .phead{margin:-12px -16px 0;padding:12px 16px 2px}
+
+/* wasteful-rounding list: one chip per line, the hint sits under them */
+.sumdet .wchip{display:flex}
+.sumdet .wnote{display:block;margin-top:8px}
+
+/* "Don't have" dropdown */
+.dhsel{display:flex;gap:6px;align-items:center;margin-left:auto;font-size:13px;font-weight:600}
+.dhsel+.fuelsel{margin-left:0!important}
+.dhsel .fpick{position:relative}.dhsel .dhb{min-width:0;border-radius:var(--r-sm,8px);padding:6px 10px}
+.dhsel .flist{min-width:270px}
+.dho{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;font-weight:500}
+.dho:hover{background:var(--slot)}.dho input{width:16px;height:16px;flex:none;accent-color:var(--accent)}
+.dho .ico{width:22px;height:22px;flex:none}.dho span{display:flex;flex-direction:column;min-width:0}
+.dho small{color:var(--mute);font-weight:400;font-size:12px}
+
+/* I have (stations): icon-only button, fixed width so the Inventory switch never jumps */
+.dhsel .dhb{gap:10px}.dhsel .dhi{display:inline-flex;align-items:center;gap:3px;transition:opacity .15s,filter .15s}
+.dhsel .dhi .ico{width:22px;height:22px}.dhsel .dhi.off{opacity:.3;filter:grayscale(1)}
+.fz dt{display:flex;align-items:center;gap:6px}.fz dt .ico{width:18px;height:18px;flex:none}
+
+/* furnace tiles: label may wrap, "fastest" sits on its own line instead of spilling out of the tile */
+.fzrow .fz dt{white-space:normal!important;flex-wrap:wrap}
+.fzrow .fz dt .fzf{flex-basis:100%;font-style:normal;font-size:12px;font-weight:600}
+.fzrow{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important}

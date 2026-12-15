@@ -3380,6 +3380,14 @@ function resetRecipe(id){delete S.sel[id];delete S.man[id];if(S.eff)delete S.eff
 function updRecBtn(){const b=$("recReset");if(!b)return;const n=manIds().length;b.hidden=!n;b.textContent="Change back to default recipe"+(n>1?" ("+n+")":"")}
 // Storage rules: edit here to change them
 const CHEST=27,DOUBLE=54;           // slots: chest = shulker box = 27, double chest = 54
+// Where the gather list fits. Inventory = 27 slots. Shulker Box or Chest = Inventory + 27 (54). Double Chests = Inventory + 54 per double chest (81 for one);
+// double chests are only counted once the list is bigger than Inventory + one Shulker Box / Chest.
+function storTier(slots){const INV=27,ONE=INV+CHEST,n=slots>ONE?Math.ceil((slots-INV)/DOUBLE):0;
+  const k=slots<=INV?0:slots<=ONE?1:2;
+  return{k,n,cap:k==0?INV:k==1?ONE:INV+n*DOUBLE,mini:k==0?"Inventory":k==1?"Chest":n+" Double Chest"+(n>1?"s":""),short:k==0?"Inventory":k==1?"Inventory + Shulker Box or Chest":"Inventory + "+n+" Double Chest"+(n>1?"s":"")}}
+function storHtml(slots,out){const row=(name,sl,hint)=>{const t=storTier(sl),mk=(on,txt)=>`<i class="stor ${on?"ok":"no"}">${on?"✓":"✗"} ${txt}</i>`;
+    return `<div class="storrow"><span class="stl"><b>${name}</b><small>${hint}</small></span><span class="sts"><b>${sl}</b> slot${sl==1?"":"s"}</span>${mk(t.k==0,"Inventory · 27")}${mk(t.k==1,"Shulker Box or Chest · 54")}${mk(t.k==2,"Double Chests · "+(t.k==2?t.cap:81)+(t.n>1?" ("+t.n+")":""))}</div>`};
+  return `<div class="storbox"><b class="stt">Can put all material in</b>${row("Gather",slots,"base materials")}${row("Finish",out||0,"items in your build list")}</div>`}
 const STACK_16=["snowball","bucket","egg","sign","honey_bottle","banner","written_book","ender_pearl","armor_stand"];
 const STACK_1=["wood_pickaxe","iron_pickaxe","diamond_pickaxe","shears","iron_sword","diamond_sword","bow","shield","milk_bucket","cake","lava_bucket"];
 STACK_16.forEach(id=>{if(I[id])I[id].stack=16});STACK_1.forEach(id=>{if(I[id])I[id].stack=1});
@@ -3388,9 +3396,26 @@ const STK1=/(_(pickaxe|axe|shovel|hoe|sword|spear|helmet|chestplate|leggings|boo
 const STK16=/(^(snowball|egg|ender_pearl|bucket|honey_bottle|armor_stand|written_book|blue_egg|brown_egg)|_(sign|hanging_sign|banner))$/;
 const defStack=id=>STK16.test(id)?16:STK1.test(id)?1:64;
 const stackOf=id=>(I[id]&&I[id].stack)||defStack(id);
-const S={tab:0,list:{},sel:{},q:"",fuel:"coal",unit:"single",openSel:null,man:{},auto:false,eff:{}};
+const S={tab:0,list:{},sel:{},q:"",fuel:"coal",unit:"stack",openSel:null,man:{},auto:false,eff:{}};
 // Recipe in use for an item: your own pick (S.sel), else the inventory-based recommendation (S.eff, when the switch is on), else the first recipe
-const si=id=>(S.eff&&S.eff[id]!=null&&!S.man[id])?S.eff[id]:(S.sel[id]||0);
+// "Don't have" (saved in the browser, not part of a plan): sc = no Stonecutter -> never use a stonecutter recipe when the item can be made another way.
+// bs = no Blast Furnace / Smoker -> everything smelts in a normal furnace (10 s per item). With them, ores, metals, tools and armor (Blast Furnace)
+// and food (Smoker) smelt twice as fast, which also halves their fuel.
+const NHK="bb_nohave_v1";
+S.nh={sc:false,bf:true,sm:true}; // true = you do NOT have it (sc: Stonecutter, bf: Blast Furnace, sm: Smoker)
+try{const o=JSON.parse(localStorage.getItem(NHK)||"null");if(o){S.nh.sc=!!o.sc;S.nh.bf=(o.bf!==undefined?o.bf:o.bs)!==false;S.nh.sm=(o.sm!==undefined?o.sm:o.bs)!==false}}catch(e){}
+const saveNH=()=>{try{localStorage.setItem(NHK,JSON.stringify(S.nh))}catch(e){}};
+const scOk=(r,id)=>{const t=recT(r,id);return t!=="s"&&t!=="r"};
+const scAlt=(id,i)=>{const it=I[id];if(!S.nh.sc||!it||!it.rec[i]||recT(it.rec[i],id)!=="s")return i;
+  let j=it.rec.findIndex(r=>scOk(r,id)&&!r.cy);if(j<0)j=it.rec.findIndex(r=>scOk(r,id));return j<0?i:j};
+const scHide=(it,id,i)=>S.nh.sc&&recT(it.rec[i],id)==="s"&&it.rec.some(r=>scOk(r,id));
+const SMOKE_IN=new Set(["potato","raw_beef","raw_porkchop","raw_chicken","raw_mutton","raw_cod","raw_salmon","rabbit","kelp"]);
+const BLAST_TOOL=/^(iron|gold|golden|copper|chainmail)_(pickaxe|shovel|axe|hoe|sword|spear|helmet|chestplate|leggings|boots|horse_armor|nautilus_armor)$/;
+const station=(r,id)=>{if(!r||recT(r,id)!=="f")return null;const k=Object.keys(r.in||{})[0];if(!k)return null;
+  if(SMOKE_IN.has(k))return"smoker";
+  if(/_ore$/.test(k)||k==="ancient_debris"||/^raw_(iron|gold|copper)$/.test(k)||BLAST_TOOL.test(k))return"blast";return null};
+const fastStation=(r,id)=>{const st=station(r,id);return st&&!S.nh[st=="blast"?"bf":"sm"]?st:null};
+const si=id=>{const i=(S.eff&&S.eff[id]!=null&&!S.man[id])?S.eff[id]:(S.sel[id]||0);return S.nh.sc?scAlt(id,i):i};
 // Recommended recipes: for every craftable item in the plan chain that you did not pick by hand, use the recipe whose ingredients your inventory covers best
 const IVK="bb_invon_v1";
 S.invOn=true;try{S.invOn=localStorage.getItem(IVK)!=="0"}catch(e){}
@@ -3399,7 +3424,7 @@ const haveQ=id=>S.invOn?(S.have&&S.have[id])||0:0; // what the plan may use from
 function haveEq(k,dep){let n=haveQ(k);dep=dep||0;const it=I[k];if(dep>=2||!it||!it.rec.length||S.base[k])return n;
   const r=it.rec[0],ks=r&&r.t!=="r"?Object.keys(r.in||{}):[];if(ks.length!==1||!I[ks[0]])return n;
   return n+haveEq(ks[0],dep+1)*(r.out||1)/r.in[ks[0]]}
-function recScore(r,id){if(r.t=="r"||r.cy)return 0; // cy = recipe that loops back on itself (ingot <-> block): never auto-picked
+function recScore(r,id){if(r.t=="r"||r.cy)return 0;if(S.nh.sc&&recT(r,id)==="s")return 0; // cy = recipe that loops back on itself (ingot <-> block): never auto-picked
   if((id=="cobblestone"||id=="cobbled_deepslate")&&r.t=="s")return 0; // never auto-pick Stone→Cobblestone (Stone smelts from Cobblestone: no loop)
   const ks=Object.keys(r.in).filter(k=>I[k]);if(!ks.length)return 0;
   if(r.gk) // wood variants: also count what you could make from logs / planks you own, but prefer what you own directly
@@ -3412,7 +3437,7 @@ function bestRec(id){const it=I[id];let b=S.sel[id]||0,bs=-1;it.rec.forEach((r,i
 function computeEff(){S.eff={};if(!S.auto||!S.have)return;
   const eqc={},heq=k=>eqc[k]!=null?eqc[k]:(eqc[k]=haveEq(k)),roots=Object.keys(S.list);
   const cost=r=>Object.keys(r.in).reduce((a,k)=>a+r.in[k],0)/(r.out||1);
-  const scoreQ=(r,id,q,res)=>{if(r.t=="r"||r.cy)return 0;if((id=="cobblestone"||id=="cobbled_deepslate")&&r.t=="s")return 0;
+  const scoreQ=(r,id,q,res)=>{if(r.t=="r"||r.cy)return 0;if(S.nh.sc&&recT(r,id)==="s")return 0;if((id=="cobblestone"||id=="cobbled_deepslate")&&r.t=="s")return 0;
     const ks=Object.keys(r.in).filter(k=>I[k]);if(!ks.length)return 0;const crafts=Math.ceil(q/(r.out||1));
     return ks.reduce((a,k)=>{const want=crafts*r.in[k],own=Math.max(0,(r.gk?heq(k):haveQ(k))-(res[k]||0));return a+Math.min(own,want)/want+(r.gk?.001*Math.min(haveQ(k),want)/want:0)},0)/ks.length};
   for(let pass=0;pass<3;pass++){
@@ -3424,7 +3449,7 @@ function computeEff(){S.eff={};if(!S.auto||!S.have)return;
       if(id==null)break;done[id]=1;
       const it=I[id];if(!it||!it.rec.length||S.base[id])continue;
       const q=Math.max(0,need[id]-haveQ(id));if(!q)continue;
-      let i=S.sel[id]||0;
+      let i=scAlt(id,S.sel[id]||0);
       if(!S.man[id]){let bs=0,bc=0,b=-1;
         it.rec.forEach((r,j)=>{const sc=scoreQ(r,id,q,res);if(sc>bs+1e-9||(b>=0&&sc>0&&Math.abs(sc-bs)<=1e-9&&cost(r)<bc-1e-9)){bs=sc;bc=cost(r);b=j}});
         if(b>=0)i=b;eff[id]=i}
@@ -3578,10 +3603,10 @@ function recGui(r,id,t){const g=GUI[t],ents=Object.entries(r.in).filter(([k])=>I
     if(g.out)h+=gs(g.out,g.out[2],id,r.out)}
   return `<div class="gui gui-${g.img}" style="width:calc(${g.w}px*var(--g));height:calc(${g.h}px*var(--g))">${h}</div>`}
 const recVis=(r,id)=>{const t=recT(r,id);return GUI[t]?`<div class="guiw">${recGui(r,id,t)}</div>`+(t==="b"?`<div class="gout">Result: ${icon(I[id])}<b>${I[id].name}</b></div>`:""):recRow(r,id)};
-function qty(n,id){const u=S.unit,z=stackOf(id);if(u=="single"||isMob(id))return""+n;
+function qty(n,id,short){const u=S.unit,z=stackOf(id);if(u=="single"||isMob(id))return""+n;
   const parts=[];let r=n;
   if(u=="double"||u=="shulker"){const cap=(u=="double"?DOUBLE:CHEST)*z,b=Math.floor(r/cap);
-    if(b){parts.push(b+(u=="double"?" double chest":" shulker box")+(b>1?(u=="double"?"s":"es"):""));r-=b*cap}}
+    if(b){parts.push(short?b+(u=="double"?" D.C.":" S.B."):b+(u=="double"?" double chest":" shulker box")+(b>1?(u=="double"?"s":"es"):""));r-=b*cap}}
   const st=z>1?Math.floor(r/z):0;if(st){parts.push(st+" stack"+(st>1?"s":""));r-=st*z}
   if(r||!parts.length)parts.push(""+r);return parts.join(" + ")}
 const subTxt=(n,id)=>isMob(id)?"Mob":S.unit=="single"?stk(n,id):n+" items";
@@ -3619,12 +3644,12 @@ function tpPick(val){if(!TP)return;const {id,i,k}=TP,it=I[id],r=it.rec[i];if(!r)
   S.openSel=null;refresh();if($("dlg").open&&cur===id)drawRec()}
 const recOpt=(r,id,i,sel,grp)=>`<button type="button" class="rec pk t-${TYPES[recT(r,id)].k} ${sel?"sel":""}" data-pick="${id}|${i}"><b>${grp&&r.gl?r.gl:r.label}</b><span class="tb">${isWait(r,id)?CLOCK:typeIcon(recT(r,id),recTool(r))} ${typeName(r,id)}</span>${recVis(r,id)}</button>`;
 const recPicker=id=>{const it=I[id],sel=si(id),open=S.openSel==id;
-  return `<div class="rsw"><button class="btn rsb" type="button" data-rs="${id}" aria-expanded="${open}">Recipe: ${it.rec[sel].label}${S.auto&&!S.man[id]&&it.rec.length>1?" (auto)":""} ${open?"▴":"▾"}</button>${open?`<div class="rsl">${recEntries(it,sel).map(({i,gk,idx})=>recOpt(it.rec[i],id,i,gk?idx.includes(sel):i==sel,gk)).join("")}</div>`:""}</div>`};
+  return `<div class="rsw"><button class="btn rsb" type="button" data-rs="${id}" aria-expanded="${open}">Recipe: ${it.rec[sel].label}${S.auto&&!S.man[id]&&it.rec.length>1?" (auto)":""} ${open?"▴":"▾"}</button>${open?`<div class="rsl">${recEntries(it,sel).filter(e=>!scHide(it,id,e.i)).map(({i,gk,idx})=>recOpt(it.rec[i],id,i,gk?idx.includes(sel):i==sel,gk)).join("")}</div>`:""}</div>`};
 const recTool=r=>r.tool==="none"?"":r.t=="h"?"Shears":r.t=="r"?"":(r.tool||"Axe");
 // Recipes that just happen over time (copper weathering, coral drying out): shown as "Time" with a clock, not as a Tool
 const isWait=(r,id)=>recT(r,id)=="i"&&r.tool==="none"&&/^(Weathers over time|Dries out)$/.test(r.glab||r.label);
 const CLOCK='<svg class="ti" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4.5V8l2.5 1.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-const typeName=(r,id)=>{const t=recT(r,id);if(isWait(r,id))return"Time";return t=="i"?"Tool"+(recTool(r)?" · "+recTool(r)+(recTool(r)=="Water"?"":recTool(r)=="Shears"?" · left-click":" · right-click"):""):TYPES[t].n};
+const typeName=(r,id)=>{const t=recT(r,id);if(isWait(r,id))return"Time";if(t=="f"){const st=fastStation(r,id);if(st)return"Smelting · "+(st=="blast"?"Blast Furnace":"Smoker")}return t=="i"?"Tool"+(recTool(r)?" · "+recTool(r)+(recTool(r)=="Water"?"":recTool(r)=="Shears"?" · left-click":" · right-click"):""):TYPES[t].n};
 const POINT='<svg class="ti" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1l8 7-3.500.600 2 4-1.800.900-2-4L4 12z" fill="currentColor"/></svg>';
 const PICK='<svg class="ti" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.500 6C4.500 2.500 11.500 2.500 14.500 6l-1.600 1C10.800 4.800 5.200 4.800 3.100 7zM7 6.500h2L10.200 15H5.800z" fill="currentColor"/></svg>';
 const BREW='<svg class="ti" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 1h4v1H9v3l3.500 7.500A2 2 0 0 1 10.700 15H5.300a2 2 0 0 1-1.800-2.500L7 5V2H6z" fill="currentColor"/></svg>';
@@ -3704,7 +3729,7 @@ function recChips(id,r){const e=Object.entries(r.in||{});if(r.t=="r"||!e.length)
   return e.map(([k,q])=>`<span class="lci">${icon(I[k])}<b>${q*n}</b> ${I[k].name}</span>`).join("")}
 function drawSide(){
   computeEff();setTimeout(regroup,0);
-  const allIds=Object.keys(S.list),lq=(S.lq||"").trim().toLowerCase(),ids=lq?allIds.filter(id=>bbMatch(I[id].name,lq)):allIds;
+  const allIds=Object.keys(S.list),lq=(S.lq||"").trim().toLowerCase(),ids=lq?allIds.filter(id=>bbFind(I[id].name,lq)):allIds;
   const lqi=document.getElementById("lq");if(lqi)lqi.hidden=!allIds.length;
   document.querySelectorAll("#grid .slot[data-id]").forEach(s=>s.classList.toggle("has",!!S.list[s.dataset.id]));
   $("list").innerHTML=ids.length?ids.map(id=>{const it=I[id];const r=it.rec[si(id)];
@@ -3998,11 +4023,12 @@ function build(){
     n.crafts=Math.ceil(n.need/r.out);n.left=n.crafts*r.out-n.need;n.ins=[];
     for(const k in r.in){if(!nodes[k])continue;const q=n.crafts*r.in[k];nodes[k].need+=q;n.ins.push([k,q]);edges.push([k,n.id])}
   });
-  let smelts=0;const smelting=Object.values(nodes).filter(n=>!isRaw(n.id)&&recT(I[n.id].rec[si(n.id)],n.id)=="f");smelting.forEach(n=>smelts+=n.crafts);
+  let smelts=0,eff=0,slow=0;const smelting=Object.values(nodes).filter(n=>!isRaw(n.id)&&recT(I[n.id].rec[si(n.id)],n.id)=="f");
+  smelting.forEach(n=>{const fast=!!fastStation(I[n.id].rec[si(n.id)],n.id);n.fx=fast?n.crafts/2:n.crafts;smelts+=n.crafts;eff+=n.fx;if(!fast&&n.crafts>0)slow+=n.crafts});
   const own=k=>haveQ(k)-((nodes[k]&&nodes[k].have)||0); // inventory left over after the plan's own use of that item
-  const bf=S.auto&&!S.fuelMan&&smelts?bestFuel(smelts,own):null;S.fauto=!!bf;setFuel(bf||S.ufuel);const F=FUEL[S.fuel];
-  smelting.forEach(n=>n.fuelUse=n.crafts/F.burn);
-  if(smelts){const total=Math.ceil(smelts/F.burn),have=Math.max(0,Math.min(own(S.fuel),total));nodes.__fuel={id:"__fuel",d:0,build:0,total,have,need:total-have,smelts,burn:F.burn};Object.values(nodes).forEach(n=>{if(n.fuelUse)edges.push(["__fuel",n.id])})}
+  const bf=S.auto&&!S.fuelMan&&smelts?bestFuel(eff,own):null;S.fauto=!!bf;setFuel(bf||S.ufuel);const F=FUEL[S.fuel];
+  smelting.forEach(n=>n.fuelUse=n.fx/F.burn);
+  if(smelts){const total=Math.ceil(eff/F.burn),have=Math.max(0,Math.min(own(S.fuel),total));nodes.__fuel={id:"__fuel",d:0,build:0,total,have,need:total-have,smelts,eff,slow,burn:F.burn};Object.values(nodes).forEach(n=>{if(n.fuelUse)edges.push(["__fuel",n.id])})}
   PL={nodes,edges};
 }
 let HV=null;                       // card under the mouse (hover preview)
@@ -4048,7 +4074,7 @@ function plan(){
   const extras=crafts.filter(n=>n.left>0).length;
   const tools=[...new Set(N.filter(n=>n.id!="__fuel"&&I[n.id].rec.length&&!S.base[n.id]&&["i","h"].includes(recT(selRec(n.id),n.id))).map(n=>recTool(selRec(n.id))))].filter(Boolean);
   const slots=raws.reduce((t,n)=>t+slotsOf(n.need,n.id),0),mobs=raws.filter(n=>isMob(n.id)).length;
-  $("stats").innerHTML=`<span><b>${raws.length-mobs}</b> base materials</span>${mobs?`<span><b>${mobs}</b> mob${mobs>1?"s":""} to get</span>`:""}<span><b>${crafts.length}</b> crafting steps</span><span><b>${dn(raws)}/${raws.length}</b> gathered</span><span><b>${dn(crafts)}/${crafts.length}</b> crafted</span>${extras?`<span><b>${extras}</b> with leftovers</span>`:""}${tools.length?`<span>Tools needed: <b>${tools.map(x=>toolIco(x)+" "+x).join(", ")}</b></span>`:""}<span>Gather storage: <b>${slots}</b> slots. Fits in either <b>${Math.ceil(slots/CHEST)}</b> chest${Math.ceil(slots/CHEST)>1?"s":""} (27 slots each) or <b>${Math.ceil(slots/DOUBLE)}</b> double chest${Math.ceil(slots/DOUBLE)>1?"s":""} (54 each). A shulker box holds 27 too.</span>`;
+  $("stats").innerHTML=`<span><b>${raws.length-mobs}</b> base materials</span>${mobs?`<span><b>${mobs}</b> mob${mobs>1?"s":""} to get</span>`:""}<span><b>${crafts.length}</b> crafting steps</span><span><b>${dn(raws)}/${raws.length}</b> gathered</span><span><b>${dn(crafts)}/${crafts.length}</b> crafted</span>${extras?`<span><b>${extras}</b> with leftovers</span>`:""}${tools.length?`<span>Tools needed: <b>${tools.map(x=>toolIco(x)+" "+x).join(", ")}</b></span>`:""}${storHtml(slots,Object.keys(S.list).reduce((t,id)=>t+(S.list[id]>0?slotsOf(S.list[id],id):0),0))}`;
   drawExtras(crafts);
   document.querySelectorAll("#units [data-u]").forEach(b=>b.setAttribute("aria-selected",b.dataset.u==S.unit));
   $("vFlow").setAttribute("aria-selected",S.view=="flow");$("vFlow").innerHTML=`<span>${S.steps?"Step-by-Step":"Flow"}</span><span class="mini" data-on="${S.steps?1:0}" aria-hidden="true"><i></i></span>`;$("vFlow").title=S.view=="flow"?"Click to switch between Flow (0) and Step-by-Step (1)":"Open Flow / Step-by-Step";$("vList").setAttribute("aria-selected",S.view=="list");$("vHave").setAttribute("aria-selected",S.view=="have");
@@ -4082,7 +4108,7 @@ function plan(){
     const place=N.filter(n=>isDirect(n)&&n.need>0).sort((a,b)=>b.need-a.need);
     const dm=n=>pHit(n.id)?"":" dim";
     const gcard=n=>`<div class="sc raw${isMob(n.id)?" mob":""}${S.done[n.id]?" done":""}${dm(n)}">${chk(n)}${icon(I[n.id])}<div class="sn"><b>${I[n.id].name}</b><small>${subTxt(n.need,n.id)||"&nbsp;"}</small></div><span class="pill">${qty(n.need,n.id)}</span></div>`;
-    const row=(n,html,tk,rt)=>{const x=[n.build>0?`<span class="g">● ${n.build} for the build</span>`:"",n.left>0?`<span class="o">● +${n.left} leftover</span>`:""].join("");
+    const row=(n,html,tk,rt)=>{const x=[n.build>0?`<span class="g">● ${qty(n.build,n.id)} for the build</span>`:"",n.left>0?`<span class="o">● +${qty(n.left,n.id)} leftover</span>`:""].join("");
       return `<div class="sc st${tk?" t-"+tk:""}${S.done[n.id]?" done":""}${dm(n)}"${hasPic(n.id)?` data-show="${n.id}"`:""}>${chk(n)}${rt?`<div class="tb">${rt.name=="Time"?CLOCK:typeIcon(rt.t,rt.tool)} ${rt.name}</div>`:""}<div class="sb"><div class="sl">${html}</div></div>${x?`<div class="sx">${x}</div>`:""}${hasPic(n.id)?`<button class="lnk srb" type="button" aria-expanded="${!!RO[n.id]}">${RO[n.id]?"Hide recipe ▴":"Show recipe ▾"}</button>${RO[n.id]?`<div class="srec">${recVis(selRec(n.id),n.id)}</div>`:""}`:""}</div>`};
     const fu=PL.nodes.__fuel,max2=Math.max(0,...N.map(n=>n.d));const secs=[];
     for(let d=1;d<=max2;d++){
@@ -4091,7 +4117,7 @@ function plan(){
       a.forEach(n=>{
         const r=selRec(n.id),t=recT(r,n.id),tool=recTool(r),ins=n.ins.filter(x=>x[1]>0).map(([k,q])=>chip(q,k)),o=chip(n.crafts*r.out,n.id),I2=join(ins);
         let h;
-        if(t=="f")h=w("Use a furnace to smelt")+I2+w("into")+o+w("using")+chip(n.crafts,null,"Fuel");
+        if(t=="f")h=w("Smelt")+I2+w("into")+o+w("using")+chip(n.crafts,null,"Fuel");
         else if(t=="s")h=w("Use a stonecutter to cut")+I2+w("into")+o;
         else if(t=="b")h=w("Brew")+I2+w("into")+o;
         else if(t=="m")h=w("Use a smithing table to upgrade")+I2+w("into")+o;
@@ -4116,15 +4142,15 @@ function plan(){
   const card=n=>{
     const it=I[n.id],raw=isRaw(n.id),later=n.total-n.build,rt=raw?null:recT(it.rec[si(n.id)],n.id);
     return `<div class="card ${raw?"raw":"cr t-"+TYPES[rt].k}${isMob(n.id)?" mob":""} ${n.need==0?"got":""} ${S.done[n.id]?"done":""} ${ch&&!ch.has(n.id)?"dim":""} ${S.focus==n.id?"on":""}" data-id="${n.id}"><button class="eye${S.only==n.id?" act":""}" type="button" data-eye="${n.id}" aria-pressed="${S.only==n.id}" title="${S.only==n.id?"Show everything again":"Focus mode: show only this chain"}" aria-label="Focus mode"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1.5 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>${S.only==n.id?'<path d="M3 3l18 18" stroke="currentColor" stroke-width="2.400"/>':''}</svg></button>
-${raw?"":`<div class="tb">${isWait(it.rec[si(n.id)],n.id)?CLOCK:typeIcon(rt,recTool(it.rec[si(n.id)]))} ${typeName(it.rec[si(n.id)],n.id)}</div>`}
-<div class="ch${S.unit=="single"?"":" long"}"><input type="checkbox" data-chk="${n.id}" ${S.done[n.id]?"checked":""} aria-label="Done">${raw||!hasPic(n.id)?`${icon(it)}<b>${n.id=="__fuel"?`Fuel: ${icon(I[S.fuel],"ico fmini")} ${I[S.fuel].name}`:it.name}</b>`:`<button class="shr" type="button" data-show="${n.id}" title="Show recipe">${icon(it)}<b>${it.name}</b></button>`}<span class="pill">${qty(n.need,n.id)}</span></div>
+${raw||((rt=="i"||rt=="h")&&recTool(it.rec[si(n.id)]))?"":`<div class="tb">${isWait(it.rec[si(n.id)],n.id)?CLOCK:typeIcon(rt,recTool(it.rec[si(n.id)]))} ${typeName(it.rec[si(n.id)],n.id)}</div>`}
+<div class="ch${S.unit=="single"?"":" long"}"><input type="checkbox" data-chk="${n.id}" ${S.done[n.id]?"checked":""} aria-label="Done">${raw||!hasPic(n.id)?`${icon(it)}<b>${n.id=="__fuel"?`Fuel: ${icon(I[S.fuel],"ico fmini")} ${I[S.fuel].name}`:it.name}</b>`:`<button class="shr" type="button" data-show="${n.id}" title="Show recipe">${icon(it)}<b>${it.name}</b></button>`}<span class="pill">${qty(n.need,n.id,1)}</span></div>
 <small>${[subTxt(n.need,n.id),raw?"":`${n.crafts} craft${n.crafts>1?"s":""}`].filter(Boolean).join(" · ")||"&nbsp;"}</small>
 ${n.have?`<div class="bl"><span class="hv">● ${n.have} already have${n.need==0?" (covered)":""}</span></div>`:""}
 ${isDirect(n)?`<div class="bl"><span class="g">● all placed in the build</span></div>`:""}
 ${raw?"":`<div class="chips">${n.ins.filter(x=>x[1]>0).map(([k,q])=>`<span class="chip">${icon(I[k])}<b>${q}</b> ${I[k].name}</span>`).join("")}</div>`}
-${raw?"":`<div class="bl">${n.build?`<span class="g">● ${n.build} for the build</span>`:""}${later?`<span>● ${later} for later crafts</span>`:""}${n.left?`<span class="o">● +${n.left} leftover</span>`:""}${rt=="f"?`<span class="fu">● ${n.crafts} smelts ≈ ${fmt(n.fuelUse)} ${I.__fuel.name.slice(6)}</span>`:""}${(rt=="i"||rt=="h")&&recTool(it.rec[si(n.id)])?`<span class="tl">● tool needed: ${toolIco(recTool(it.rec[si(n.id)]))} ${recTool(it.rec[si(n.id)])} (not used up)</span>`:""}</div>`}
-${n.id=="__fuel"?`<div class="bl"><span>● ${n.smelts} smelts in total</span><span>● 1 burns ${n.burn} smelts</span></div>`:""}
-<div class="ca">${it.rec.length>1&&!S.base[n.id]?recPicker(n.id):""}${!raw?`<button class="btn" data-base="${n.id}">Use as base</button>`:""}${raw&&S.base[n.id]?`<button class="btn" data-unbase="${n.id}">Break down</button>`:""}</div></div>`;
+${raw?"":`<div class="bl">${n.build?`<span class="g">● ${qty(n.build,n.id,1)} for the build</span>`:""}${n.left?`<span class="o">● +${qty(n.left,n.id,1)} leftover</span>`:""}${rt=="f"?`<span class="fu">● ${n.crafts} smelts ≈ ${fmt(n.fuelUse)} ${I.__fuel.name.slice(6)}</span>`:""}</div>`}
+${n.id=="__fuel"?`<div class="bl"><span>● ${n.smelts} smelts in total</span>${n.eff<n.smelts?`<span>● Blast Furnace / Smoker: half the fuel for ${n.smelts-n.slow}</span>`:""}<span>● 1 burns ${n.burn} smelts</span></div>`:""}
+<div class="ca">${it.rec.length>1&&!S.base[n.id]?recPicker(n.id):""}${raw&&S.base[n.id]?`<button class="btn" data-unbase="${n.id}">Break down</button>`:""}</div></div>`;
   };
   $("flow").innerHTML=`<svg class="arrows" id="arr"></svg>`+cols.map(([d,a])=>{const cl=!!S.rcol["f"+d];return `<div class="col${cl?" closed":""}" data-col="${d}"><h4><button type="button" class="fh" data-fcol="${d}" aria-expanded="${!cl}"><span><i class="chev" aria-hidden="true">▾</i> ${colName(d)}</span><span>${a.length}</span></button></h4><div class="cbody"><div class="cin">${a.map(card).join("")}</div></div></div>`}).join("");
   requestAnimationFrame(arrows);
@@ -4216,6 +4242,20 @@ $("units").onclick=e=>{const b=e.target.closest("[data-u]");if(b){S.unit=b.datas
 $("fuelIco").innerHTML='<img class="ico tex" src="textures/items/fuel.png" alt="">';
 const fuelTxt=k=>`${I[k].name} (${FUEL[k].burn} smelts)`;
 const fuelRender=()=>{S.fshown=S.fuel+S.fauto;$("fuelSel").value=S.fuel;$("fuelPick").innerHTML=`<button type="button" class="fbtn" aria-haspopup="listbox" aria-expanded="false">${icon(I[S.fuel])}<span>${fuelTxt(S.fuel)}${S.fauto?" (auto)":""}</span><i>▾</i></button><div class="flist" role="listbox" hidden>${Object.keys(FUEL).map(k=>`<button type="button" role="option" aria-selected="${k==S.fuel}" data-fk="${k}" class="${k==S.fuel?"on":""}">${icon(I[k])}<span>${fuelTxt(k)}</span></button>`).join("")}</div>`};
+// ---- "Don't have" dropdown (Materials plan): stations you do not own ----
+function dhRender(){const box=$("dhSel");if(!box)return;const open=box.querySelector(".dhl")&&!box.querySelector(".dhl").hidden;
+  const hasSC=!S.nh.sc,hasBF=!S.nh.bf,hasSM=!S.nh.sm,ic=k=>I[k]?icon(I[k]):"";
+  const names=[hasSC?"Stonecutter":"",hasBF?"Blast Furnace":"",hasSM?"Smoker":""].filter(Boolean).join(", ")||"nothing yet";
+  const row=(k,id,on,name,note)=>`<label class="dho"><input type="checkbox" data-nh="${k}"${on?" checked":""}>${ic(id)}<span>${name}<small>${note}</small></span></label>`;
+  box.innerHTML=`<span>I have</span><div class="fpick"><button type="button" class="fbtn dhb" aria-haspopup="true" aria-expanded="${!!open}" title="Stations you own: ${names}" aria-label="I have: ${names}"><span class="dhi${hasSC?"":" off"}">${ic("stonecutter")}</span><span class="dhi${hasBF?"":" off"}">${ic("blast_furnace")}</span><span class="dhi${hasSM?"":" off"}">${ic("smoker")}</span><i>▾</i></button>`+
+   `<div class="flist dhl"${open?"":" hidden"}>`+row("sc","stonecutter",hasSC,"Stonecutter","Unticked: the plan uses crafting instead of cutting")+
+   row("bf","blast_furnace",hasBF,"Blast Furnace","Ticked: ores, raw metals, tools and armor smelt 2× faster")+
+   row("sm","smoker",hasSM,"Smoker","Ticked: food smelts 2× faster")+`</div></div>`}
+(function(){const box=$("dhSel");if(!box)return;dhRender();
+  box.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest(".dhb");if(!b)return;const l=box.querySelector(".dhl");l.hidden=!l.hidden;b.setAttribute("aria-expanded",!l.hidden)});
+  box.addEventListener("change",e=>{const c=e.target.closest("[data-nh]");if(!c)return;S.nh[c.dataset.nh]=!c.checked;saveNH();dhRender();refresh()});
+  document.addEventListener("click",e=>{const l=box.querySelector(".dhl");if(l&&!l.hidden&&!box.contains(e.target)){l.hidden=true;box.querySelector(".dhb").setAttribute("aria-expanded","false")}});
+  document.addEventListener("keydown",e=>{const l=box.querySelector(".dhl");if(e.key==="Escape"&&l&&!l.hidden){l.hidden=true;box.querySelector(".dhb").setAttribute("aria-expanded","false")}})})();
 const fuelClose=()=>{const l=$("fuelPick").querySelector(".flist");if(l&&!l.hidden){l.hidden=true;$("fuelPick").querySelector(".fbtn").setAttribute("aria-expanded","false")}};
 fuelRender();
 $("fuelPick").onclick=e=>{e.stopPropagation();const o=e.target.closest("[data-fk]");
@@ -4235,7 +4275,7 @@ function drawHave(){
   const p=$("havePanel"),N=Object.values(PL.nodes).filter(n=>n.id!="__fuel").sort((a,b)=>I[a.id].name.localeCompare(I[b.id].name)),key=N.map(n=>n.id).join()+"|"+(S.invOn?1:0);
   if(p.dataset.k==key){N.forEach(n=>{const e=p.querySelector(`[data-need="${n.id}"]`);if(e)e.textContent=needT(n);const h=p.querySelector(`[data-hst="${n.id}"]`);if(h)h.textContent=haveT(n.id);const r=h&&h.closest(".row");if(r){const hv=S.have[n.id]||0;r.classList.toggle("own",hv>0);r.classList.toggle("cov",hv>=n.total)}});haveSum(p,N);return}
   p.dataset.k=key;
-  p.innerHTML=`<div class="hbar ${S.invOn?"on":"off"}"><div class="hmsg"><span class="hdot" aria-hidden="true"></span><div><b>${S.invOn?"Your inventory is on":"Your inventory is off"}</b><small>${S.invOn?"What you enter here is subtracted from the plan.":"Nothing you enter here is subtracted until you turn it on."}</small></div></div><div class="hbtns">${S.invOn?"":'<button class="btn pri" data-invon="1" type="button">Turn it on</button>'}<a class="btn ${S.invOn?"pri":""}" href="inventory.html">Open Your Inventory →</a><button class="btn" data-clrhave="1" type="button">Clear what I have</button></div></div><p class="hsum" id="hsum"></p>`+`<p class="hint">Enter what you already own (chests or inventory). The plan subtracts it, and anything you have of a crafted item removes the work needed to make it. To manage everything you own, or to paste a list or upload a screenshot, open <a href="inventory.html">Your Inventory</a>.</p>`+
+  p.innerHTML=`<div class="hbar ${S.invOn?"on":"off"}"><div class="hmsg"><span class="hdot" aria-hidden="true"></span><div><b>${S.invOn?"Your inventory is on":"Your inventory is off"}</b><small>${S.invOn?"What you enter here is subtracted from the plan.":"Nothing you enter here is subtracted until you turn it on."}</small></div></div><div class="hbtns">${S.invOn?"":'<button class="btn pri" data-invon="1" type="button">Turn it on</button>'}<a class="btn ${S.invOn?"pri":""}" href="inventory.html">Open Your Inventory →</a></div></div><div class="hclr"><p class="hsum" id="hsum"></p><button class="btn" data-clrhave="1" type="button">Clear what I have</button></div>`+`<p class="hint">Enter what you already own (chests or inventory). The plan subtracts it, and anything you have of a crafted item removes the work needed to make it. To manage everything you own, or to paste a list or upload a screenshot, open <a href="inventory.html">Your Inventory</a>.</p>`+
     (()=>{const row=n=>`<div class="row${(S.have[n.id]||0)>0?" own":""}${(S.have[n.id]||0)>=n.total?" cov":""}">${icon(I[n.id])}<div class="t">${I[n.id].name}<small class="nh"><span class="nl">Needs <span data-need="${n.id}">${needT(n)}</span></span><span class="hv">Have <span data-hst="${n.id}">${haveT(n.id)}</span></span></small></div><input class="qn" type="number" min="0" value="${S.have[n.id]||0}" data-have="${n.id}" aria-label="Already have ${I[n.id].name}"></div>`,sec=(t,a)=>a.length?`<h3 class="inh hsec">${t} <span>${a.length}</span></h3><div class="hl">${a.map(row).join("")}</div>`:"";
       return sec("Raw resources &amp; build-in-place items",N.filter(n=>isRaw(n.id)))+sec("Ingredients (crafted, smelted, etc.)",N.filter(n=>!isRaw(n.id)))})();
   haveSum(p,N);
@@ -4464,15 +4504,23 @@ addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
   sw.onchange=()=>{if(!sw.checked)return apply(false);
     // Preview: work out what would change, then put everything back until the player confirms
     const fm=S.fuelMan,oldFuel=(build(),S.fuel);S.auto=true;S.fuelMan=false;build();
-    const ch=Object.keys(S.eff).filter(id=>S.eff[id]!==(S.sel[id]||0)),next=Object.assign({},S.eff),newFuel=S.fuel;
+    const ch=Object.keys(S.eff).filter(id=>S.eff[id]!==scAlt(id,S.sel[id]||0)),next=Object.assign({},S.eff),newFuel=S.fuel;
     S.auto=false;S.fuelMan=fm;build();sw.checked=false;
     const side=(id,i)=>{const r=I[id].rec[i]||I[id].rec[0];return `<div class="rec t-${TYPES[recT(r,id)].k}"><b>${r.label}</b><span class="tb">${isWait(r,id)?CLOCK:typeIcon(recT(r,id),recTool(r))} ${typeName(r,id)}</span>${recVis(r,id)}</div>`};
-    const rows=ch.map(id=>`<h4>${I[id].name}</h4><div class="rcrow">${side(id,S.sel[id]||0)}<span class="rcar" aria-label="changes to">→</span>${side(id,next[id])}</div>`).join("")
-      +(newFuel!==oldFuel?`<h4>Fuel</h4><div class="rcrow"><div class="rec">${icon(I[oldFuel])} ${I[oldFuel].name}</div><span class="rcar" aria-label="changes to">→</span><div class="rec">${icon(I[newFuel])} ${I[newFuel].name}</div></div>`:"");
+    const X=id=>`<button class="rcx" type="button" data-skip="${id}" title="Don't recommend this recipe" aria-label="Don't recommend this recipe">×</button>`;
+    const skip=new Set(),oldIdx={};ch.forEach(id=>oldIdx[id]=scAlt(id,S.sel[id]||0));
+    const rows=ch.map(id=>`<div class="rcit" data-it="${id}"><h4>${I[id].name}${X(id)}</h4><div class="rcrow">${side(id,scAlt(id,S.sel[id]||0))}<span class="rcar" aria-label="changes to">→</span>${side(id,next[id])}</div></div>`).join("")
+      +(newFuel!==oldFuel?`<div class="rcit" data-it="__fuel"><h4>Fuel${X("__fuel")}</h4><div class="rcrow"><div class="rec">${icon(I[oldFuel])} ${I[oldFuel].name}</div><span class="rcar" aria-label="changes to">→</span><div class="rec">${icon(I[newFuel])} ${I[newFuel].name}</div></div></div>`:"");
     const d=document.createElement("dialog");d.className="wide rcdlg";
     d.innerHTML=`<div class="mh"><h3>Recommended recipes</h3></div><div class="mb">${rows?`<div class="rcrow rchead"><b>Old</b><span></span><b>New</b></div>${rows}`:"<p>No recipes will change right now.</p>"}</div><div class="rcfoot"><button class="btn" type="button" value="no">Cancel</button><button class="btn pri" type="button" value="yes">Turn on</button></div>`;
-    d.onclick=e=>{const x=e.target.closest(".rcfoot button");if(x)d.close(x.value)};
-    d.onclose=()=>{if(d.returnValue==="yes")apply(true);d.remove()};
+    d.onclick=e=>{const k=e.target.closest(".rcx");
+      if(k){skip.add(k.dataset.skip);const it=k.closest(".rcit");if(it)it.remove();
+        if(!d.querySelector(".rcit")){const mb=d.querySelector(".mb");mb.innerHTML="<p>No recipes will change right now.</p>"}return}
+      const x=e.target.closest(".rcfoot button");if(x)d.close(x.value)};
+    d.onclose=()=>{if(d.returnValue==="yes"){
+      // X = keep the old recipe (or fuel) for that item, as if you had picked it yourself
+      skip.forEach(id=>{if(id==="__fuel"){S.ufuel=oldFuel;S.fuelMan=true;return}S.sel[id]=oldIdx[id];S.man[id]=true});
+      apply(true);if(skip.has("__fuel")){S.fuelMan=true;saveS();refresh()}}d.remove()};
     document.body.appendChild(d);d.showModal()}})();
 
 // Item board: the grid scrolls on its own, with the same edge fade as the Build list

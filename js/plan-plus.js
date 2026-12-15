@@ -25,7 +25,7 @@ function srcOf(id){
 const rawNodes=()=>Object.values(PL.nodes).filter(n=>isRaw(n.id)&&(n.id==="__fuel"?n.need>0||n.have>0:true));
 function grouped(list){const m={};list.forEach(n=>{(m[srcOf(rid(n))]=m[srcOf(rid(n))]||[]).push(n)});
   return GROUPS.filter(g=>m[g]).map(g=>[g,m[g].sort((a,b)=>b.need-a.need)])}
-function unitsTxt(q,id){const z=stackOf(id),st=stackTxt(q,id),ch=isMob(id)?0:q/z/DOUBLE;
+function unitsTxt(q,id,noStack){const z=stackOf(id),st=noStack?"":stackTxt(q,id),ch=isMob(id)?0:q/z/DOUBLE;
   return [st,ch>=0.25?"≈ "+(Math.round(ch*100)/100)+" double chest"+(ch>1.005?"s":""):""].filter(Boolean).join(" · ")}
 const mins=s=>s<60?Math.round(s)+" s":s<3600?Math.round(s/60)+" min":(Math.round(s/360)/10)+" h";
 
@@ -204,17 +204,26 @@ function drawSummary(N){
   const mobs=raws.filter(n=>isMob(n.id)).length,slots=raws.reduce((t,n)=>t+slotsOf(n.need,n.id),0),dbl=Math.ceil(slots/DOUBLE);
   const ex=crafts.filter(n=>n.left>0).sort((a,b)=>b.left-a.left);
   const w=ex.map(n=>{const r=selRec(n.id),made=n.crafts*r.out;return{n,made,ratio:n.left/made}}).filter(x=>x.n.left>=2&&x.ratio>=0.5);
-  const sm=fu&&fu.smelts?fu.smelts:0;
+  const sm=fu&&fu.smelts?fu.smelts:0,eff=sm&&fu.eff!=null?fu.eff:sm,minT=sm&&fu.slow>0?10:5;
   const card=(k,t,txt,off)=>`<button type="button" class="sumc${sumOpen===k?" on":""}" data-s="${k}" aria-expanded="${sumOpen===k}"${off?" disabled":""}><b>${t}</b><span>${txt}</span><i aria-hidden="true">▾</i></button>`;
-  $("sumRow").innerHTML=card("mat","Materials",`${raws.length-mobs} base · ${mobs?mobs+" mob"+(mobs>1?"s":"")+" · ":""}${crafts.length} crafts · ${dbl} double chest${dbl>1?"s":""}`)+
-   card("smelt","Smelting",sm?`${sm} items · ${fu.total} ${esc(I[S.fuel].name)} · ${mins(sm*10)} (1 furnace)`:"nothing to smelt",!sm)+
+  $("sumRow").innerHTML=card("mat","Materials",`${raws.length-mobs} base · ${mobs?mobs+" mob"+(mobs>1?"s":"")+" · ":""}${crafts.length} crafts · Gather: ${storTier(slots).mini} · Finish: ${storTier(Object.keys(S.list).reduce((t,id)=>t+(S.list[id]>0?slotsOf(S.list[id],id):0),0)).mini}`)+
+   card("smelt","Smelting",sm?`${sm} items · ${fu.total} ${esc(I[S.fuel].name)} · ${mins(eff*10)}`:"nothing to smelt",!sm)+
    card("left","Leftovers",ex.length?`${ex.length} extra${ex.length>1?"s":""}${w.length?` · ${w.length} wasteful`:""}`:"none",!ex.length);
   if(sumOpen==="smelt"&&!sm||sumOpen==="left"&&!ex.length)sumOpen=null;
   $("sumDet").hidden=!sumOpen;$("sdMat").hidden=sumOpen!=="mat";$("sdSmelt").hidden=sumOpen!=="smelt";$("sdLeft").hidden=sumOpen!=="left";
   $("stats").querySelectorAll("span").forEach(x=>{if(/\d+\/\d+ (gathered|crafted)|with leftovers/.test(x.textContent))x.remove()});
-  if(sm){const sec=sm*10;$("sdSmelt").innerHTML=`<dl class="kv"><div><dt>Items to smelt</dt><dd>${sm}</dd></div><div><dt>Fuel needed</dt><dd class="nw">${fu.total} × ${icon(I[S.fuel])}${esc(I[S.fuel].name)}${fu.have?` (${fu.have} from inventory)`:""}</dd></div><div><dt>1 furnace</dt><dd>${mins(sec)}</dd></div><div><dt>4 furnaces</dt><dd>${mins(sec/4)}</dd></div><div><dt>8 furnaces</dt><dd>${mins(sec/8)}</dd></div></dl><small class="mute">10 s per item in a normal furnace.</small>`}
+  if(sm){const sec=sm*10,burn=(FUEL[S.fuel]||{burn:8}).burn,fi=icon(I[S.fuel]),fn=esc(I[S.fuel].name);
+    // 1, 2, 4, 8 ... furnaces, ending at one item per furnace (10 s, the fastest it can go)
+    const ns=[];for(let n=1;n<sm;n*=2)ns.push(n);ns.push(sm);
+    const tm=t=>t<60?Math.round(t)+" s":t<600?Math.floor(t/60)+" min"+(Math.round(t%60)?" "+Math.round(t%60)+" s":""):mins(t);
+    // Station name follows "I don't have" checkboxes: Blast Furnace and/or Smoker if you have them, otherwise Furnace
+    const stIds=[!S.nh.bf&&I.blast_furnace?"blast_furnace":"",!S.nh.sm&&I.smoker?"smoker":""].filter(Boolean);if(!stIds.length&&I.furnace)stIds.push("furnace");
+    const stIcons=stIds.map(k=>icon(I[k])).join(""),stName=pl=>stIds.map(k=>k.replace("_"," ")+(pl?(k==="furnace"||k==="blast_furnace"?"s":"s"):"")).join(" / ");
+    const cols=ns.map((n,k)=>{const per=eff===sm?Math.ceil(sm/n):Math.ceil(eff/n*2)/2,fuel=Math.ceil(per/burn),last=k===ns.length-1;
+      return `<div class="fz${last?" fast":""}"><dt><span class="fzi">${stIcons}</span><span>${n} ${stName(n>1)}</span>${last?'<em class="fzf">fastest</em>':""}</dt><dd>${tm(Math.max(minT,per*10))}</dd><dd class="ff"><span class="ffq">${qty(fuel,S.fuel)}</span><span class="ffx">×</span>${fi}<small>each</small></dd></div>`}).join("");
+    $("sdSmelt").innerHTML=`<dl class="kv"><div><dt>Items to smelt</dt><dd>${sm}</dd></div><div><dt>Fuel needed</dt><dd class="nw">${qty(fu.total,S.fuel)} × ${fi}${fn}${fu.have?` (${fu.have} from inventory)`:""}</dd></div></dl><dl class="kv fzrow">${cols}</dl><small class="mute">${eff<sm?"10 s per item in a normal furnace, 5 s in a Blast Furnace (ores, metals, tools, armor) or a Smoker (food).":"10 s per item in a normal furnace."} Fuel under each time is for one furnace, rounded up, so using more furnaces can need a little more fuel in total.</small>`}
   $("sdLeft").innerHTML=(ex.length?`<div class="xl2">Extras you'll end up with</div><div class="xchips">`+ex.map(n=>`<span class="xchip" title="${esc(I[n.id].name)}: ${n.left} left over">${icon(I[n.id])}<b>+${n.left}</b><span>${esc(I[n.id].name)}</span></span>`).join("")+`</div>`:"")+
-   (w.length?`<div class="xl2 warn">Wasteful rounding</div>`+w.slice(0,6).map(x=>`<div class="wchip">${icon(I[x.n.id])}${esc(I[x.n.id].name)}: ${x.n.crafts} craft${x.n.crafts>1?"s":""} make ${x.made}, you need ${x.made-x.n.left}, <b>+${x.n.left}</b> left over</div>`).join("")+`<small class="mute">Raise the amount, or add something that uses them, to put the leftovers to work.</small>`:"")}
+   (w.length?`<div class="xl2 warn">Wasteful rounding</div>`+w.slice(0,6).map(x=>`<div class="wchip">${icon(I[x.n.id])}${esc(I[x.n.id].name)}: ${x.n.crafts} craft${x.n.crafts>1?"s":""} make ${x.made}, you need ${x.made-x.n.left}, <b>+${x.n.left}</b> left over</div>`).join("")+`<small class="mute wnote">Raise the amount, or add something that uses them, to put the leftovers to work.</small>`:"")}
 $("sumRow").onclick=e=>{const b=e.target.closest("[data-s]");if(!b||b.disabled)return;sumOpen=sumOpen===b.dataset.s?null:b.dataset.s;plan()};
 
 /* A1 + B5 + C11: gather route, "still to gather", all units */
@@ -222,10 +231,10 @@ function drawRoute(){
   const q=!!S.pq.trim(),R=rawNodes().filter(n=>pHit(n.id)),need=R.filter(n=>n.need>0),got=R.filter(n=>n.need===0&&n.have>0);
   const slots=need.reduce((t,n)=>t+slotsOf(n.need,rid(n)),0);
   const row=n=>{const id=rid(n),d=!!S.done[n.id],own=haveQ(rid(n));
-    const x=[own?`you have ${own}`:"",n.need?unitsTxt(n.need,id):""].filter(Boolean).join(" · ");
+    const x=[own?`you have ${own}`:"",n.need?unitsTxt(n.need,id,S.unit=="stack"):""].filter(Boolean).join(" · ");
     return `<label class="rt-row${isMob(id)?" mob":""}${d?" done":""}${n.need?"":" got"}"><input type="checkbox" data-rchk="${n.id}" ${d?"checked":""}>${icon(I[id])}<span class="rn">${esc(nm(n))}</span><span class="rq"><b>${n.need?qty(n.need,id):"covered"}</b></span><small>${esc(x)}</small></label>`};
   const g=grouped(need);
-  $("routePanel").innerHTML=`<p class="hint">${q?"Showing":"Still to gather:"} <b>${need.length}</b> material${need.length===1?"":"s"} · <b>${slots}</b> slots ≈ <b>${Math.ceil(slots/DOUBLE)}</b> double chest${Math.ceil(slots/DOUBLE)>1?"s":""}. ${S.invOn?"Your inventory is already subtracted.":"Your inventory is switched off."} Groups are guessed from item names; anything unrecognised is under Other.</p>`+
+  $("routePanel").innerHTML=`<p class="hint">${q?"Showing":"Still to gather:"} <b>${need.length}</b> material${need.length===1?"":"s"} · <b>${slots}</b> slots ≈ ${storTier(slots).short}. ${S.invOn?"Your inventory is already subtracted.":"Your inventory is switched off."} Groups are guessed from item names; anything unrecognised is under Other.</p>`+
    (q&&!need.length&&!got.length?'<p class="hint">No items in the gather route match "'+esc(S.pq.trim())+'".</p>':g.length?g.map(([name,a])=>`<h4 class="rt-h"><span>${name}</span><span>${a.length} item${a.length>1?"s":""} · ${a.reduce((t,n)=>t+slotsOf(n.need,rid(n)),0)} slots</span></h4>`+a.map(row).join("")).join(""):'<p class="hint">Nothing left to gather.</p>')+
    (got.length?`<h4 class="rt-h"><span>Already covered by your inventory</span><span>${got.length}</span></h4>`+got.map(row).join(""):"")}
 $("routePanel").onchange=e=>{const id=e.target.dataset.rchk;if(!id)return;if(e.target.checked)S.done[id]=true;else delete S.done[id];plan()};
@@ -245,7 +254,7 @@ $("copyP").onclick=()=>{
   for(let d=1;d<=max;d++){const a=N.filter(n=>n.d===d&&!isRaw(n.id)&&n.crafts>0).sort((x,y)=>y.need-x.need);
     if(a.length)t+="CRAFT · ROUND "+d+"\n"+a.map(n=>{const r=selRec(n.id);return`  [${S.done[n.id]?"x":" "}] ${n.crafts} craft${n.crafts>1?"s":""} → ${n.crafts*r.out} × ${I[n.id].name}${n.left?" (+"+n.left+" left over)":""}`}).join("\n")+"\n\n"}
   const pl=N.filter(n=>isDirect(n)&&n.need>0);if(pl.length)t+="PLACE IN BUILD\n"+pl.map(line).join("\n")+"\n\n";
-  const fu=PL.nodes.__fuel;if(fu&&fu.smelts)t+=`SMELTING: ${fu.smelts} items, fuel ${fu.total} × ${I[S.fuel].name}, 1 furnace ≈ ${mins(fu.smelts*10)}\n`;
+  const fu=PL.nodes.__fuel;if(fu&&fu.smelts)t+=`SMELTING: ${fu.smelts} items, fuel ${fu.total} × ${I[S.fuel].name}, 1 furnace ≈ ${mins((fu.eff!=null?fu.eff:fu.smelts)*10)}\n`;
   const b=$("copyP"),orig=b.textContent,done=m=>{b.textContent=m;setTimeout(()=>b.textContent=orig,1500)};
   try{navigator.clipboard.writeText(t.trim()).then(()=>done("Copied!"),()=>done("Copy blocked"))}catch(e){done("Copy blocked")}};
 

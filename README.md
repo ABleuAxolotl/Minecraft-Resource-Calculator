@@ -4,7 +4,7 @@ Open `index.html` in a browser, or upload the whole folder to any static host (G
 
 ## Two pages
 - `index.html` is the **Item board**: one board with every item once (no section tabs), the name under each icon, search, a Game order / A–Z switch, and the Build list.
-- `plan.html` is the **Materials plan** (Flow, Checklist, I have, fuel, units) with the Build list above it.
+- `plan.html` is the **Materials plan** (Flow, Checklist, Collected Resource, fuel, units) with the Build list above it.
 Both pages share `js/app.js` and the same saved data, so the plan always shows what you picked on the board. "Try an example" fills the list and opens the plan.
 The old tabs are gone: the board is the old tabs one after another (Building, Colored, Natural, Functional, Redstone, Tools, Combat, Food, Ingredients, Spawn Eggs, Operator), and an item that used to appear in several tabs now appears once, at its first spot (1,890 items). The `*_ORDER` lists below still decide that order. A–Z choice is saved in `bb_az_v1`. The old per-tab order (`bb_order_v1`) is ignored. New custom items go to the end of the board.
 
@@ -36,7 +36,7 @@ deleted from the Recipe tab of the item's window. To make an item permanent for 
 Below the item grid, the plan shows **Gather** (base materials) on the left and **Craft · Round 1, 2, 3…** to the right.
 Each card shows the total needed, number of crafts, ingredients, how much goes into the build vs later crafts, and leftovers.
 Base items that are only placed in the build (never used to craft anything) get their own last column, **Place in build**. Click a card to light up its chain, tick cards off as you go, switch recipes with the card's dropdown, and use
-**Use as base** to treat a crafted item as something you already have (**Break down** undoes it). **Checklist** is the plain list view.
+**I have** (next to Fuel, shown as station icons) lists the stations you own: **Stonecutter** (ticked by default; untick it to plan with crafting recipes instead of stonecutter ones) and **Blast Furnace** (unticked by default; tick it for 2× faster smelting and half the fuel for ores, raw metals, tools and armor) and **Smoker** (unticked by default; the same for food). The choice is saved in `bb_nohave_v1`. **Checklist** is the plain list view.
 
 ## Saved data (in the visitor's browser, localStorage)
 Build list, amounts, "I have" inventory, recipe choices, fuel: `bb_state_v1`. Custom items: `bb_custom_v1`.
@@ -46,7 +46,7 @@ Data stays on that browser and device. To make something permanent for everyone,
 ## Using it
 Click an item to type its amount inside its box (Enter or a click elsewhere confirms). Right-click an item to see or change its recipe.
 Delete mode: red button, then click the x on an item. Restore all / Delete all are in the Restore box.
-Materials plan tabs: Flow, Checklist, and I have (subtracts what you already own).
+Materials plan tabs: Flow, Checklist, and Collected Resource (subtracts what you already own).
 
 ## Recipe types: Raw material (Silk Touch) and Shears
 Besides Crafting, Stonecutter, Smelting and Right-click, a recipe can be:
@@ -230,7 +230,7 @@ Every item whose id starts with `waxed_` (60 items) has a small Honeycomb icon i
 ## Your Inventory (third page: `inventory.html`)
 The items you own, nothing else: the page only shows what you have added. Add with **+ Add an item** (pick from the full item list, then type the amount),
 **Paste a list**, or **Upload a screenshot**. Click an item to change its amount (0 removes it). Search and Game order / A-Z apply to your items only.
-It shares the saved data (`have` in `bb_state_v1`) with the **I have** tab of the Materials plan, which still lists the items your build needs, with the amounts you own.
+It shares the saved data (`have` in `bb_state_v1`) with the **Collected Resource** tab of the Materials plan, which still lists the items your build needs, with the amounts you own.
 - **Paste a list**: same formats as the board's Paste a list ("64 Oak Planks", "2 stacks of Glass"...). Add to, or replace, the inventory.
 - **Upload a screenshot** (or drop / Ctrl+V an image): runs in the browser, nothing is uploaded. It finds the slots from the dark top line of each Minecraft slot
   (the GUI scale is worked out from the slot spacing), reads the stack count from the white digits, and matches each icon with the textures using 12x12 colour
@@ -249,7 +249,7 @@ It shares the saved data (`have` in `bb_state_v1`) with the **I have** tab of th
 - **Screenshot reader**: the newer-font "4" (stem in the last column) is now recognised, so correctly read counts are no longer flagged. More digit variants can be added to `ALT` in `js/inventory.js`.
 - **Group identical items** (switch in the screenshot window, on by default): slots with the same matched item share one card with their total; hovering a card highlights all of its slots. Turn it off to check each slot on its own.
 - **Export / Import**: Export saves your inventory as `minecraft-inventory-YYYY-MM-DD.json` (id, name, amount). Import reads that file, a plain `{"oak_log": 64}` map or a list of `{id|name, amount}`, shows a preview, then Add or Replace (undoable).
-- **Stack text** ("2 stacks + 5", "2 stacks of 16 + 8"): under each item in Your Inventory and the Add-an-item window, and in the Materials plan's **I have** tab ("Needs 200 (3 stacks + 8) · you have 1 stack + 6"). Default stack sizes come from `defStack()` in `js/app.js` (tools, armour, potions, beds, buckets of liquid, discs... = 1; signs, banners, eggs, pearls, snowballs, empty buckets = 16; everything else 64). An item's own `.stack` still wins.
+- **Stack text** ("2 stacks + 5", "2 stacks of 16 + 8"): under each item in Your Inventory and the Add-an-item window, and in the Materials plan's **Collected Resource** tab ("Needs 200 (3 stacks + 8) · you have 1 stack + 6"). Default stack sizes come from `defStack()` in `js/app.js` (tools, armour, potions, beds, buckets of liquid, discs... = 1; signs, banners, eggs, pearls, snowballs, empty buckets = 16; everything else 64). An item's own `.stack` still wins.
 
 ## Recipe screens (v7)
 Recipes are drawn as the real Minecraft screens, with the player-inventory part cropped away: **Crafting**, **Furnace** (smelting; the chosen Fuel sits in the fuel slot), **Stonecutter** and **Brewing Stand** (ingredient on top, the base potion in the three bottle slots, Blaze Powder as fuel, and the result listed under the screen because the brewing stand has no output slot). Tool and Raw material recipes keep the old one-line look.
@@ -300,7 +300,7 @@ The plan header is now four compact rows: (1) tabs, Fuel and Copy list, (2) sear
 
 ### Sticky plan header and Enter to find (v10c)
 - The whole plan header (tabs, search, status strip, summary cards) is wrapped in `#phead` and stays on screen under the site header while you scroll (`position:sticky`, off on screens under 900px wide or 640px high). Cards, steps and rows have a `scroll-margin-top` so anything the page scrolls to (Next up, Enter in the search box) stops just below it. An open summary panel scrolls inside itself (max 38% of the window height).
-- **Enter in the plan search box** scrolls to the first match in the current tab (Flow, Step-by-Step, Checklist, I have, Gather route) and flashes it. Code: `jumpFirst()` in `js/plan-plus.js`.
+- **Enter in the plan search box** scrolls to the first match in the current tab (Flow, Step-by-Step, Checklist, Collected Resource, Gather route) and flashes it. Code: `jumpFirst()` in `js/plan-plus.js`.
 
 ## Tool icons, inventory switch, Confirm Ending, recommended fuel
 - The inventory switch sits inside the **Your Inventory** tab on every page. With it off, Confirm Ending does not change the inventory.

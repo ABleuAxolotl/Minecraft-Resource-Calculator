@@ -7,7 +7,7 @@
 <meta name="description" content="Your Minecraft materials plan: the raw materials to gather and the crafting steps, round by round.">
 <meta name="claude:search" content="Materials plan page of the Minecraft Resource Calculator. Shows the raw materials to gather, crafting rounds, leftovers, fuel and an I-have inventory for the items picked on the item board.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%234f7f24%27/%3E%3Crect x=%271%27 y=%271%27 width=%2714%27 height=%2714%27 fill=%27%236b5233%27/%3E%3Crect x=%274%27 y=%274%27 width=%278%27 height=%278%27 fill=%27%23b8945f%27/%3E%3C/svg%3E">
-<meta name="theme-color" content="#4f7f24">
+<meta name="theme-color" content="#171d19">
 <meta property="og:title" content="Minecraft Resource Calculator">
 <meta property="og:description" content="Pick blocks and items, get the raw materials to gather and a step-by-step crafting plan.">
 <meta property="og:type" content="website">
@@ -17,16 +17,17 @@
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/plan-side.css">
 <link rel="stylesheet" href="css/transition.css">
+<link rel="stylesheet" href="css/modern.css">
 <script src="js/transition.js"></script>
 </head>
 <body data-page="plan">
-<header><div class="brand"><h1>Minecraft Resource Calculator</h1><p class="credit">This web was inspired by <a href="https://pugtools.com/" target="_blank" rel="noopener noreferrer"><b>Pugtools</b></a> and <a href="https://resourcecalculator.com/minecraft/" target="_blank" rel="noopener noreferrer"><b>AsherGlick</b></a></p></div><nav class="pnav" aria-label="Pages"><a href="index.html">Item board</a><a href="plan.html" aria-current="page">Materials plan <span id="planCount"></span></a><span class="invtab"><label class="sw" title="Use your inventory in the Materials plan"><input type="checkbox" id="ivUse" role="switch" aria-label="Use your inventory in the Materials plan"><span class="knob" aria-hidden="true"></span></label><a href="inventory.html">Your Inventory</a></span></nav></header>
+<header><div class="brand"><h1>Minecraft Resource Calculator</h1></div><nav class="pnav" aria-label="Pages"><a href="index.html">Item board</a><a href="plan.html" aria-current="page">Materials plan <span id="planCount"></span></a><span class="invtab"><label class="sw" title="Use your inventory in the Materials plan"><input type="checkbox" id="ivUse" role="switch" aria-label="Use your inventory in the Materials plan"><span class="knob" aria-hidden="true"></span></label><a href="inventory.html">Your Inventory</a></span></nav></header>
 <div class="layout">
   <main>
 <section class="plan" id="plan">
   <div class="ph"><h2>Materials plan</h2>
-    <div class="seg"><button class="tab" id="vFlow" aria-selected="true">Flow</button><button class="tab" id="vList" aria-selected="false">Checklist</button><button class="tab" id="vHave" aria-selected="false">I have</button></div>
-    <div class="fuelsel"><span id="fuelIco" class="fi" aria-hidden="true"></span><span>Fuel</span><select id="fuelSel" aria-label="Fuel for smelting" hidden></select><div class="fpick" id="fuelPick"></div></div><button class="btn" id="copyP">Copy list</button><button class="btn" id="resetP" style="margin-left:0">Reset progress</button></div>
+    <div class="seg"><button class="tab" id="vFlow" aria-selected="true">Flow</button><button class="tab" id="vList" aria-selected="false">Checklist</button><button class="tab" id="vHave" aria-selected="false">Collected Resource</button></div>
+    <div class="dhsel" id="dhSel"></div><div class="fuelsel"><span id="fuelIco" class="fi" aria-hidden="true"></span><span>Fuel</span><select id="fuelSel" aria-label="Fuel for smelting" hidden></select><div class="fpick" id="fuelPick"></div></div><button class="btn" id="copyP">Copy list</button><button class="btn" id="resetP" style="margin-left:0">Reset progress</button></div>
   <input id="planQ" class="search" type="search" placeholder="Search the materials plan… (only the matching cards light up)" aria-label="Search the materials plan" autocomplete="off">
   <p class="hint" id="planHint">Gather the left column, then craft column by column to the right. Click a card to light up its chain.</p>
   <div class="recbar"><label class="sw" title="On: items with several recipes use the recipe your inventory covers best. Recipes you picked yourself are kept."><input type="checkbox" id="planAuto" role="switch"><span class="knob" aria-hidden="true"></span><span>Recommended recipes</span></label><span class="hint" style="margin:0">Picks each item's recipe from what you own on Your Inventory. Recipes you chose by hand are kept.</span></div>
@@ -68,7 +69,7 @@
 <script src="js/plan-plus.js"></script>
 <script src="js/suggest.js"></script>
 <script src="js/plan-bar.js"></script>
-<footer>Minecraft Resource Calculator is a fan-made tool and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB.</footer>
+<footer>Minecraft Resource Calculator is a fan-made tool and is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB.<span class="credit">Inspired by <a href="https://pugtools.com/" target="_blank" rel="noopener noreferrer">Pugtools</a> and <a href="https://resourcecalculator.com/minecraft/" target="_blank" rel="noopener noreferrer">AsherGlick</a>.</span></footer>
 <script>(function(){var h=document.querySelector("header");function s(){document.documentElement.style.setProperty("--bar",h.offsetHeight+"px")}new ResizeObserver(s).observe(h);s()})();</script>
 </body>
 </html>

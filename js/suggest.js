@@ -3,8 +3,7 @@
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const owned=(o,ids)=>ids.filter(id=>I[id]&&o[id]>0).map(id=>({id,name:I[id].name,q:o[id]}));
 const hint=box=>{if(!/comma/.test(box.placeholder))box.placeholder=box.placeholder.replace(/…( \(.*\))?$/,"… (use , for several)")};
-const boxes={
-  lq:()=>owned(S.list,Object.keys(S.list)),
+const boxes={ // the Build list search is a plain box (no dropdown, no commas); only the Materials plan search has them
   planQ:()=>window.bbPlan?bbPlan.items():[]};
 Object.entries(boxes).forEach(([key,items])=>{
   const box=document.getElementById(key);if(!box)return;
